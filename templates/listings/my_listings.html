@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Mes annonces — Mi Shop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title-3d mb-0">Mes annonces</h1>
+    <a href="{% url 'create_listing' %}" class="btn-primary-3d">
+      <i class="bi bi-plus-circle"></i> Nouvelle annonce
+    </a>
+  </div>
+
+  {% if listings %}
+  <div class="glass-card overflow-hidden">
+    {% for listing in listings %}
+    <div style="display:flex;align-items:center;gap:1.25rem;padding:1.25rem;border-bottom:1px solid var(--border);transition:var(--transition);"
+         onmouseover="this.style.background='var(--bg-glass)'" onmouseout="this.style.background=''">
+      <!-- Image -->
+      <div style="width:80px;height:80px;border-radius:12px;overflow:hidden;flex-shrink:0;border:1px solid var(--border);">
+        {% if listing.get_main_image %}
+          <img src="{{ listing.get_main_image }}" alt="{{ listing.title }}"
+               style="width:100%;height:100%;object-fit:cover;">
+        {% else %}
+          <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(108,99,255,0.2),rgba(255,101,132,0.2));font-size:1.8rem;">📦</div>
+        {% endif %}
+      </div>
+
+      <!-- Info -->
+      <div style="flex:1;min-width:0;">
+        <a href="{% url 'listing_detail' listing.pk %}"
+           style="color:var(--text-primary);font-weight:700;text-decoration:none;font-size:1rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+          {{ listing.title }}
+        </a>
+        <div style="display:flex;gap:1rem;margin-top:4px;flex-wrap:wrap;">
+          <span style="color:var(--text-muted);font-size:0.8rem;"><i class="bi bi-geo-alt"></i> {{ listing.city }}</span>
+          <span style="color:var(--text-muted);font-size:0.8rem;"><i class="bi bi-clock"></i> {{ listing.created_at|date:"d/m/Y" }}</span>
+          <span class="badge-category" style="font-size:0.7rem;">{{ listing.get_category_display }}</span>
+        </div>
+      </div>
+
+      <!-- Prix + Status -->
+      <div style="text-align:right;flex-shrink:0;">
+        <div class="listing-price" style="font-size:1.1rem;">{{ listing.price }} DH</div>
+        {% if listing.is_sold %}
+        <span style="color:var(--danger);font-size:0.75rem;font-weight:600;">● Vendu</span>
+        {% else %}
+        <span style="color:var(--success);font-size:0.75rem;font-weight:600;">● Actif</span>
+        {% endif %}
+      </div>
+
+      <!-- Actions -->
+      <div style="display:flex;gap:0.5rem;flex-shrink:0;align-items:center;">
+        <!-- Toggle vendu / actif -->
+        <form method="post" action="{% url 'toggle_sold' listing.pk %}">
+          {% csrf_token %}
+          {% if listing.is_sold %}
+          <button type="submit" title="Remettre en vente"
+                  style="width:36px;height:36px;border-radius:50%;border:2px solid var(--success);
+                         background:rgba(16,185,129,0.1);color:var(--success);
+                         cursor:pointer;font-size:1rem;display:flex;align-items:center;
+                         justify-content:center;transition:var(--transition);"
+                  onmouseover="this.style.background='var(--success)';this.style.color='white'"
+                  onmouseout="this.style.background='rgba(16,185,129,0.1)';this.style.color='var(--success)'">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
+          {% else %}
+          <button type="submit" title="Marquer comme vendu"
+                  style="width:36px;height:36px;border-radius:50%;border:2px solid var(--success);
+                         background:rgba(16,185,129,0.1);color:var(--success);
+                         cursor:pointer;font-size:1rem;display:flex;align-items:center;
+                         justify-content:center;transition:var(--transition);"
+                  onmouseover="this.style.background='var(--success)';this.style.color='white'"
+                  onmouseout="this.style.background='rgba(16,185,129,0.1)';this.style.color='var(--success)'">
+            <i class="bi bi-check-circle"></i>
+          </button>
+          {% endif %}
+        </form>
+
+        <a href="{% url 'edit_listing' listing.pk %}"
+           style="width:36px;height:36px;border-radius:50%;border:2px solid var(--border);
+                  color:var(--text-secondary);display:flex;align-items:center;justify-content:center;
+                  font-size:1rem;text-decoration:none;transition:var(--transition);"
+           onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'"
+           onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-secondary)'"
+           title="Modifier">
+          <i class="bi bi-pencil"></i>
+        </a>
+
+        <a href="{% url 'delete_listing' listing.pk %}"
+           style="width:36px;height:36px;border-radius:50%;border:2px solid var(--border);
+                  color:var(--text-secondary);display:flex;align-items:center;justify-content:center;
+                  font-size:1rem;text-decoration:none;transition:var(--transition);"
+           onmouseover="this.style.borderColor='var(--danger)';this.style.color='var(--danger)'"
+           onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-secondary)'"
+           title="Supprimer">
+          <i class="bi bi-trash"></i>
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="glass-card p-5 text-center">
+    <div style="font-size:4rem;margin-bottom:1rem;">📋</div>
+    <h4 style="color:var(--text-primary);">Vous n'avez pas encore d'annonces</h4>
+    <p style="color:var(--text-muted);">Commencez à vendre dès maintenant !</p>
+    <a href="{% url 'create_listing' %}" class="btn-primary-3d mt-2">
+      <i class="bi bi-plus-circle"></i> Créer ma première annonce
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

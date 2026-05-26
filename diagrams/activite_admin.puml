@@ -1,0 +1,55 @@
+@startuml
+skinparam backgroundColor #FEFEFE
+skinparam ActivityBackgroundColor #F9EBEA
+skinparam ActivityBorderColor #922B21
+skinparam ActivityDiamondBackgroundColor #EBF5FB
+skinparam ActivityDiamondBorderColor #1A5276
+skinparam roundcorner 8
+
+title Activité — Administrateur
+
+start
+:Se connecter (is_staff=True);
+if (Auth réussie ?) then (Non)
+    stop
+else (Oui)
+endif
+:Consulter le Dashboard\n(stats globales);
+
+split
+    -> [Utilisateurs];
+    if (Activer/Désactiver ?) then (Oui)
+        :Toggle is_active;
+    else (Non)
+    endif
+    if (Promouvoir/Rétrograder ?) then (Oui)
+        :Toggle is_staff;
+    else (Non)
+    endif
+    if (Supprimer ?) then (Oui)
+        :Confirmer + supprimer;
+    else (Non)
+    endif
+
+split again
+    -> [Annonces];
+    if (Toggle vendu ?) then (Oui)
+        :Toggle is_sold;
+    else (Non)
+    endif
+    if (Supprimer annonce ?) then (Oui)
+        :Confirmer + supprimer;
+    else (Non)
+    endif
+
+split again
+    -> [Avis];
+    if (Avis inapproprié ?) then (Oui)
+        :Supprimer l'avis;
+    else (Non)
+    endif
+
+end split
+:Surveiller les indicateurs;
+stop
+@enduml

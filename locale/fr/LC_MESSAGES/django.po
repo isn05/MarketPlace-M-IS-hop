@@ -1,0 +1,87 @@
+# French translations for Mi Shop
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fr\n"
+
+msgid "Accueil"
+msgstr "Accueil"
+
+msgid "Annonces"
+msgstr "Annonces"
+
+msgid "Publier"
+msgstr "Publier"
+
+msgid "Connexion"
+msgstr "Connexion"
+
+msgid "S'inscrire"
+msgstr "S'inscrire"
+
+msgid "Déconnexion"
+msgstr "Déconnexion"
+
+msgid "Mon profil"
+msgstr "Mon profil"
+
+msgid "Mes annonces"
+msgstr "Mes annonces"
+
+msgid "Paramètres"
+msgstr "Paramètres"
+
+msgid "Messagerie"
+msgstr "Messagerie"
+
+msgid "Tableau de bord Admin"
+msgstr "Tableau de bord Admin"
+
+msgid "Achetez & vendez"
+msgstr "Achetez & vendez"
+
+msgid "en toute confiance"
+msgstr "en toute confiance"
+
+msgid "Achetez & vendez en toute confiance"
+msgstr "Achetez & vendez en toute confiance"
+
+msgid "Explorer les annonces"
+msgstr "Explorer les annonces"
+
+msgid "Créer un compte"
+msgstr "Créer un compte"
+
+msgid "Parcourir par catégorie"
+msgstr "Parcourir par catégorie"
+
+msgid "Dernières annonces"
+msgstr "Dernières annonces"
+
+msgid "Voir toutes les annonces"
+msgstr "Voir toutes les annonces"
+
+msgid "Nouvelle annonce"
+msgstr "Nouvelle annonce"
+
+msgid "Rechercher..."
+msgstr "Rechercher..."
+
+msgid "Filtrer"
+msgstr "Filtrer"
+
+msgid "Vendeur"
+msgstr "Vendeur"
+
+msgid "Acheteur"
+msgstr "Acheteur"
+
+msgid "Admin"
+msgstr "Admin"
+
+msgid "Connecté en tant que"
+msgstr "Connecté en tant que"
+
+msgid "Haut de page"
+msgstr "Haut de page"

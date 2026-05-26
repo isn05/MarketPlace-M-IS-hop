@@ -1,0 +1,70 @@
+@startuml
+skinparam backgroundColor #FEFEFE
+skinparam ActivityBackgroundColor #FEF9E7
+skinparam ActivityBorderColor #D4AC0D
+skinparam ActivityDiamondBackgroundColor #FDEDEC
+skinparam ActivityDiamondBorderColor #C0392B
+skinparam roundcorner 8
+
+title Activité — Vendeur
+
+start
+:Accéder à la plateforme;
+if (Connecté ?) then (Non)
+    :Se connecter (rôle=seller);
+    if (Auth réussie ?) then (Non)
+        stop
+    else (Oui)
+    endif
+else (Oui)
+endif
+
+:Choisir une action;
+
+split
+    -> [Annonces];
+    if (Créer ?) then (Oui)
+        :Remplir formulaire + photos;
+        if (Valide ?) then (Oui)
+            :Annonce publiée;
+        else (Non)
+            :Corriger erreurs;
+        endif
+    else (Non)
+    endif
+    if (Modifier ?) then (Oui)
+        :Éditer et sauvegarder;
+    else (Non)
+    endif
+    if (Marquer vendu ?) then (Oui)
+        :Toggle is_sold;
+    else (Non)
+    endif
+    if (Supprimer ?) then (Oui)
+        :Confirmer suppression;
+    else (Non)
+    endif
+
+split again
+    -> [Messagerie];
+    while (Messages non lus ?) is (Oui)
+        :Lire + marquer comme lu;
+        if (Répondre ?) then (Oui)
+            :Envoyer réponse;
+        else (Non)
+        endif
+        if (Accord atteint ?) then (Oui)
+            :Marquer annonce vendue;
+        else (Non)
+        endif
+    endwhile (Non)
+
+split again
+    -> [Profil];
+    :Voir avis reçus;
+    :Modifier bio / photo / ville;
+
+end split
+:Surveiller nouvelles demandes;
+stop
+@enduml

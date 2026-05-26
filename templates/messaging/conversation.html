@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% block title %}Conversation avec {{ other.username }} — Mi Shop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <!-- En-tête -->
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <a href="{% url 'inbox' %}" class="btn-outline-3d" style="padding:0.4rem 0.9rem;flex-shrink:0;">
+          <i class="bi bi-arrow-left"></i>
+        </a>
+
+        <div class="glass-card px-3 py-2 flex-grow-1 d-flex align-items-center gap-3">
+          <!-- Avatar interlocuteur -->
+          {% if other.photo %}
+            <img src="{{ other.photo.url }}" width="42" height="42"
+                 style="border-radius:50%;object-fit:cover;border:2px solid var(--accent);flex-shrink:0;">
+          {% else %}
+            <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;color:white;font-size:1rem;flex-shrink:0;">
+              {{ other.username.0|upper }}
+            </div>
+          {% endif %}
+          <div style="min-width:0;">
+            <div style="font-weight:700;color:var(--text-primary);font-size:0.95rem;">
+              {{ other.get_full_name|default:other.username }}
+            </div>
+            <a href="{% url 'listing_detail' conversation.listing.pk %}"
+               style="color:var(--accent);font-size:0.75rem;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;">
+              🏷️ {{ conversation.listing.title }} — {{ conversation.listing.price }} DH
+            </a>
+          </div>
+        </div>
+
+        <!-- Lien profil -->
+        <a href="{% url 'profile' other.username %}" class="btn-outline-3d" style="padding:0.4rem 0.9rem;flex-shrink:0;" title="Voir le profil">
+          <i class="bi bi-person"></i>
+        </a>
+      </div>
+
+      <!-- Zone de chat -->
+      <div class="glass-card overflow-hidden mb-3">
+
+        <!-- Messages -->
+        <div class="chat-container" id="chat-messages">
+          {% if messages %}
+            {% for msg in messages %}
+            <div style="display:flex;flex-direction:column;
+                        align-items:{% if msg.sender == request.user %}flex-end{% else %}flex-start{% endif %};">
+
+              <!-- Nom si message reçu -->
+              {% if msg.sender != request.user %}
+              <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:2px;padding:0 4px;">
+                {{ msg.sender.get_full_name|default:msg.sender.username }}
+              </div>
+              {% endif %}
+
+              <div class="message-bubble {% if msg.sender == request.user %}message-sent{% else %}message-received{% endif %}">
+                {{ msg.content }}
+                <span class="message-time">
+                  {{ msg.created_at|date:"H:i" }}
+                  {% if msg.sender == request.user %}
+                    {% if msg.is_read %}
+                      <i class="bi bi-check2-all" style="color:rgba(255,255,255,0.9);" title="Lu"></i>
+                    {% else %}
+                      <i class="bi bi-check2" style="color:rgba(255,255,255,0.6);" title="Envoyé"></i>
+                    {% endif %}
+                  {% endif %}
+                </span>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+          <div class="text-center" style="color:var(--text-muted);padding:3rem 1rem;">
+            <i class="bi bi-chat" style="font-size:3rem;display:block;margin-bottom:1rem;opacity:0.5;"></i>
+            <div style="font-weight:600;">Démarrez la conversation !</div>
+            <div style="font-size:0.82rem;margin-top:4px;">Présentez-vous ou posez votre question.</div>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Barre de saisie -->
+        <form method="post"
+              style="border-top:1px solid var(--border);padding:1rem;display:flex;gap:0.75rem;align-items:flex-end;background:var(--bg-glass);">
+          {% csrf_token %}
+          <textarea name="content" id="msg-input" class="form-control" rows="2"
+                    placeholder="Écrire un message... (Entrée pour envoyer)"
+                    style="resize:none;flex:1;min-height:44px;max-height:120px;"></textarea>
+          <button type="submit" class="btn-primary-3d" style="align-self:flex-end;padding:0.65rem 1.2rem;">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- Info annonce -->
+      <div class="glass-card p-3 d-flex gap-3 align-items-center" style="opacity:0.8;">
+        {% if conversation.listing.get_main_image %}
+          <img src="{{ conversation.listing.get_main_image }}" width="56" height="56"
+               style="border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;">
+        {% else %}
+          <div style="width:56px;height:56px;border-radius:10px;background:rgba(108,99,255,0.15);display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;">📦</div>
+        {% endif %}
+        <div style="flex:1;min-width:0;">
+          <a href="{% url 'listing_detail' conversation.listing.pk %}"
+             style="font-weight:700;color:var(--text-primary);text-decoration:none;font-size:0.9rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            {{ conversation.listing.title }}
+          </a>
+          <div style="color:var(--text-muted);font-size:0.78rem;">
+            📍 {{ conversation.listing.city }}
+            {% if conversation.listing.is_sold %}
+              <span style="color:var(--danger);margin-left:8px;">● Vendu</span>
+            {% else %}
+              <span style="color:var(--success);margin-left:8px;">● Disponible</span>
+            {% endif %}
+          </div>
+        </div>
+        <div style="font-size:1.3rem;font-weight:900;color:var(--accent);flex-shrink:0;">
+          {{ conversation.listing.price }} DH
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Envoyer avec Entrée (Shift+Entrée pour aller à la ligne)
+const input = document.getElementById('msg-input');
+if (input) {
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (input.value.trim()) input.closest('form').submit();
+    }
+  });
+  // Auto-resize textarea
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+  });
+  // Focus auto
+  input.focus();
+}
+
+// Auto-refresh des messages toutes les 8 secondes
+let lastCount = {{ messages|length }};
+setInterval(() => {
+  fetch(window.location.href)
+    .then(r => r.text())
+    .then(html => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const newChat = doc.getElementById('chat-messages');
+      const oldChat = document.getElementById('chat-messages');
+      if (newChat && oldChat) {
+        const newMsgs = newChat.querySelectorAll('.message-bubble').length;
+        if (newMsgs > lastCount) {
+          oldChat.innerHTML = newChat.innerHTML;
+          lastCount = newMsgs;
+          oldChat.scrollTop = oldChat.scrollHeight;
+          // Mettre à jour badge navbar
+          const newBadge = doc.getElementById('msg-badge');
+          const oldBadge = document.getElementById('msg-badge');
+          if (oldBadge) oldBadge.outerHTML = newBadge ? newBadge.outerHTML : '';
+        }
+      }
+    }).catch(() => {});
+}, 8000);
+</script>
+{% endblock %}

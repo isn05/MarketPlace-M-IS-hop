@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% block title %}Gestion Annonces — Admin{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- En-tête -->
+  <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+    <a href="{% url 'dashboard' %}" class="btn-outline-3d" style="padding:0.4rem 0.9rem;">
+      <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+      <h1 class="page-title-3d mb-0"><i class="bi bi-collection me-2"></i>Gestion des annonces</h1>
+      <p style="color:var(--text-muted);margin:0;font-size:0.85rem;">
+        {{ listings.count }} annonce(s) — l'admin peut modifier ou supprimer n'importe quelle annonce
+      </p>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="glass-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <input type="text" name="q" value="{{ q }}" class="form-control"
+               placeholder="Titre, vendeur...">
+      </div>
+      <div class="col-md-3">
+        <select name="category" class="form-control">
+          <option value="">Toutes catégories</option>
+          {% for val, label in categories %}
+          <option value="{{ val }}" {% if category == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="status" class="form-control">
+          <option value="">Tous statuts</option>
+          <option value="active" {% if status == 'active' %}selected{% endif %}>Actives</option>
+          <option value="sold"   {% if status == 'sold'   %}selected{% endif %}>Vendues</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn-primary-3d w-100"><i class="bi bi-funnel"></i> Filtrer</button>
+      </div>
+      <div class="col-md-1">
+        <a href="{% url 'dashboard_listings' %}" class="btn-outline-3d w-100"
+           style="padding:0.65rem 0.5rem;justify-content:center;">
+          <i class="bi bi-x"></i>
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Table -->
+  <div class="glass-card overflow-hidden">
+
+    <!-- En-tête colonnes -->
+    <div style="display:grid;grid-template-columns:65px 1fr 130px 110px 95px 190px;
+                gap:1rem;padding:0.75rem 1.25rem;
+                border-bottom:1px solid var(--border);
+                background:var(--bg-glass);">
+      <div style="color:var(--text-muted);font-size:0.72rem;text-transform:uppercase;font-weight:700;letter-spacing:.5px;">Photo</div>
+      <div style="color:var(--text-muted);font-size:0.72rem;text-transform:uppercase;font-weight:700;letter-spacing:.5px;">Annonce / Vendeur</div>
+      <div style="color:var(--text-muted);font-size:0.72rem;text-transform:uppercase;font-weight:700;letter-spacing:.5px;">Catégorie</div>
+      <div style="color:var(--text-muted);font-size:0.72rem;text-transform:uppercase;font-weight:700;letter-spacing:.5px;">Prix</div>
+      <div style="color:var(--text-muted);font-size:0.72rem;text-transform:uppercase;font-weight:700;letter-spacing:.5px;">Statut</div>
+      <div style="color:var(--text-muted);font-size:0.72rem;text-transform:uppercase;font-weight:700;letter-spacing:.5px;">Actions Admin</div>
+    </div>
+
+    {% for listing in listings %}
+    <div style="display:grid;grid-template-columns:65px 1fr 130px 110px 95px 190px;
+                gap:1rem;align-items:center;padding:0.85rem 1.25rem;
+                border-bottom:1px solid var(--border);transition:var(--transition);"
+         onmouseover="this.style.background='var(--bg-glass)'"
+         onmouseout="this.style.background=''">
+
+      <!-- Photo -->
+      <div style="width:55px;height:55px;border-radius:10px;overflow:hidden;
+                  border:1px solid var(--border);flex-shrink:0;">
+        {% if listing.get_main_image %}
+          <img src="{{ listing.get_main_image }}"
+               style="width:100%;height:100%;object-fit:cover;">
+        {% else %}
+          <div style="width:100%;height:100%;display:flex;align-items:center;
+                      justify-content:center;background:var(--bg-glass);
+                      font-size:1.5rem;">📦</div>
+        {% endif %}
+      </div>
+
+      <!-- Titre + vendeur -->
+      <div style="min-width:0;">
+        <a href="{% url 'listing_detail' listing.pk %}"
+           style="font-weight:700;color:var(--text-primary);text-decoration:none;
+                  font-size:0.9rem;display:block;
+                  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+           title="{{ listing.title }}">
+          {{ listing.title }}
+        </a>
+        <div style="color:var(--text-muted);font-size:0.75rem;margin-top:2px;">
+          <i class="bi bi-shop me-1"></i>{{ listing.seller.get_full_name|default:listing.seller.username }}
+          &nbsp;·&nbsp;<i class="bi bi-geo-alt me-1"></i>{{ listing.city }}
+          &nbsp;·&nbsp;{{ listing.created_at|date:"d/m/Y" }}
+        </div>
+      </div>
+
+      <!-- Catégorie -->
+      <div>
+        <span style="display:inline-block;padding:3px 10px;border-radius:50px;
+                     font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.4px;
+                     background:rgba(var(--accent-rgb),0.12);
+                     color:var(--accent);
+                     border:1px solid rgba(var(--accent-rgb),0.25);">
+          {{ listing.get_category_display }}
+        </span>
+      </div>
+
+      <!-- Prix -->
+      <div style="font-weight:800;color:var(--accent);font-size:1rem;">
+        {{ listing.price }} DH
+      </div>
+
+      <!-- Statut -->
+      <div>
+        {% if listing.is_sold %}
+        <span style="display:inline-flex;align-items:center;gap:5px;
+                     font-size:0.75rem;font-weight:700;padding:4px 10px;border-radius:50px;
+                     background:rgba(var(--accent2-rgb),0.12);
+                     color:var(--danger);
+                     border:1px solid rgba(var(--accent2-rgb),0.3);">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--danger);display:inline-block;"></span>
+          Vendu
+        </span>
+        {% else %}
+        <span style="display:inline-flex;align-items:center;gap:5px;
+                     font-size:0.75rem;font-weight:700;padding:4px 10px;border-radius:50px;
+                     background:rgba(67,233,123,0.12);
+                     color:var(--success);
+                     border:1px solid rgba(67,233,123,0.3);">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--success);display:inline-block;"></span>
+          Actif
+        </span>
+        {% endif %}
+      </div>
+
+      <!-- Actions Admin -->
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+
+        <!-- Modifier -->
+        <a href="{% url 'edit_listing' listing.pk %}?next={% url 'dashboard_listings' %}"
+           title="Modifier cette annonce"
+           style="display:inline-flex;align-items:center;gap:4px;
+                  padding:5px 12px;border-radius:7px;
+                  font-size:0.78rem;font-weight:700;text-decoration:none;
+                  background:var(--accent);color:white;
+                  box-shadow:0 2px 8px rgba(var(--accent-rgb),0.35);
+                  transition:var(--transition);"
+           onmouseover="this.style.opacity='0.85';this.style.transform='translateY(-1px)'"
+           onmouseout="this.style.opacity='1';this.style.transform=''">
+          <i class="bi bi-pencil-fill"></i> Modifier
+        </a>
+
+        <!-- Vendu / Actif toggle -->
+        <a href="{% url 'listing_toggle_sold' listing.pk %}"
+           title="{% if listing.is_sold %}Remettre en vente{% else %}Marquer comme vendu{% endif %}"
+           style="display:inline-flex;align-items:center;gap:4px;
+                  padding:5px 10px;border-radius:7px;
+                  font-size:0.78rem;font-weight:700;text-decoration:none;
+                  background:rgba(var(--warning-rgb,249,202,36),0.15);
+                  color:var(--warning);
+                  border:1px solid rgba(var(--warning-rgb,249,202,36),0.35);
+                  transition:var(--transition);"
+           onmouseover="this.style.opacity='0.8'"
+           onmouseout="this.style.opacity='1'">
+          {% if listing.is_sold %}
+            <i class="bi bi-arrow-counterclockwise"></i>
+          {% else %}
+            <i class="bi bi-check2-circle"></i>
+          {% endif %}
+        </a>
+
+        <!-- Supprimer -->
+        <a href="{% url 'dash_listing_delete' listing.pk %}"
+           title="Supprimer définitivement"
+           style="display:inline-flex;align-items:center;gap:4px;
+                  padding:5px 10px;border-radius:7px;
+                  font-size:0.78rem;font-weight:700;text-decoration:none;
+                  background:rgba(var(--accent2-rgb),0.12);
+                  color:var(--danger);
+                  border:1px solid rgba(var(--accent2-rgb),0.3);
+                  transition:var(--transition);"
+           onmouseover="this.style.opacity='0.8'"
+           onmouseout="this.style.opacity='1'">
+          <i class="bi bi-trash3-fill"></i>
+        </a>
+
+      </div>
+    </div>
+    {% empty %}
+    <div class="p-5 text-center" style="color:var(--text-muted);">
+      <i class="bi bi-inbox" style="font-size:3rem;display:block;margin-bottom:1rem;"></i>
+      <p style="font-size:1rem;">Aucune annonce trouvée</p>
+      {% if q or category or status %}
+      <a href="{% url 'dashboard_listings' %}" class="btn-outline-3d mt-2">
+        <i class="bi bi-x-circle"></i> Effacer les filtres
+      </a>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+  </div>
+</div>
+{% endblock %}

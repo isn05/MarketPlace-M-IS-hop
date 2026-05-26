@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Supprimer l'annonce — Mi Shop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-5">
+      <div class="glass-card p-5 text-center">
+        <div style="font-size:4rem;margin-bottom:1rem;">🗑️</div>
+        <h2 style="color:var(--text-primary);font-weight:900;margin-bottom:0.5rem;">Supprimer l'annonce ?</h2>
+        <p style="color:var(--text-secondary);margin-bottom:0.5rem;">
+          Vous êtes sur le point de supprimer définitivement :
+        </p>
+        <div class="glass-card p-3 mb-4" style="background:rgba(255,101,132,0.08);border-color:rgba(255,101,132,0.3);">
+          <strong style="color:var(--text-primary);">{{ listing.title }}</strong>
+          <div style="color:var(--text-muted);font-size:0.85rem;">{{ listing.price }} DH — {{ listing.city }}</div>
+        </div>
+        <p style="color:var(--danger);font-size:0.9rem;margin-bottom:2rem;">
+          ⚠️ Cette action est irréversible.
+        </p>
+        <div class="d-flex gap-3 justify-content-center">
+          <a href="{% url 'listing_detail' listing.pk %}" class="btn-outline-3d">
+            <i class="bi bi-arrow-left"></i> Annuler
+          </a>
+          <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn-danger-3d">
+              <i class="bi bi-trash"></i> Confirmer la suppression
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

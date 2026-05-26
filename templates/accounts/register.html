@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}Inscription — Mi Shop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+      <div class="text-center mb-4">
+        <div style="font-size:3rem;">🛒</div>
+        <h1 class="page-title-3d">Créer un compte</h1>
+        <p style="color:var(--text-muted);">Rejoignez notre marketplace gratuitement</p>
+      </div>
+
+      <div class="glass-card p-4 p-md-5">
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          <!-- CHOIX DU RÔLE -->
+          <div class="mb-4">
+            <label class="form-label fw-bold" style="font-size:1rem;">
+              <i class="bi bi-person-badge me-1"></i> Je suis... *
+            </label>
+            <div class="row g-3 mt-1">
+              <div class="col-6">
+                <label class="role-card" for="id_role_seller">
+                  <input type="radio" name="role" value="seller" id="id_role_seller"
+                         {% if form.role.value == 'seller' %}checked{% endif %}>
+                  <div class="role-card-inner">
+                    <div style="font-size:2.5rem;margin-bottom:0.5rem;">🏪</div>
+                    <div style="font-weight:800;font-size:1rem;color:var(--text-primary);">Vendeur</div>
+                    <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">
+                      Je veux publier des annonces et vendre mes articles
+                    </div>
+                  </div>
+                </label>
+              </div>
+              <div class="col-6">
+                <label class="role-card" for="id_role_buyer">
+                  <input type="radio" name="role" value="buyer" id="id_role_buyer"
+                         {% if form.role.value == 'buyer' or not form.role.value %}checked{% endif %}>
+                  <div class="role-card-inner">
+                    <div style="font-size:2.5rem;margin-bottom:0.5rem;">🛍️</div>
+                    <div style="font-weight:800;font-size:1rem;color:var(--text-primary);">Acheteur</div>
+                    <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">
+                      Je veux trouver et acheter des articles
+                    </div>
+                  </div>
+                </label>
+              </div>
+            </div>
+            {% if form.role.errors %}
+            <div style="color:var(--danger);font-size:0.8rem;margin-top:4px;">{{ form.role.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- NOM / PRÉNOM -->
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <label class="form-label">Prénom *</label>
+              {{ form.first_name }}
+              {% if form.first_name.errors %}<div style="color:var(--danger);font-size:0.8rem;">{{ form.first_name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-6">
+              <label class="form-label">Nom *</label>
+              {{ form.last_name }}
+              {% if form.last_name.errors %}<div style="color:var(--danger);font-size:0.8rem;">{{ form.last_name.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label"><i class="bi bi-person me-1"></i>Nom d'utilisateur *</label>
+            {{ form.username }}
+            {% if form.username.errors %}<div style="color:var(--danger);font-size:0.8rem;">{{ form.username.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label"><i class="bi bi-envelope me-1"></i>Email *</label>
+            {{ form.email }}
+            {% if form.email.errors %}<div style="color:var(--danger);font-size:0.8rem;">{{ form.email.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label"><i class="bi bi-lock me-1"></i>Mot de passe *</label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}<div style="color:var(--danger);font-size:0.8rem;">{{ form.password1.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label"><i class="bi bi-lock-fill me-1"></i>Confirmer le mot de passe *</label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}<div style="color:var(--danger);font-size:0.8rem;">{{ form.password2.errors.0 }}</div>{% endif %}
+          </div>
+
+          <button type="submit" class="btn-primary-3d w-100 justify-content-center py-3" style="font-size:1rem;">
+            <i class="bi bi-person-plus"></i> Créer mon compte
+          </button>
+        </form>
+
+        <div class="divider"></div>
+        <p class="text-center mb-0" style="color:var(--text-muted);font-size:0.9rem;">
+          Déjà un compte ?
+          <a href="{% url 'login' %}" style="color:var(--accent);font-weight:700;">Se connecter</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.role-card input[type="radio"] { display:none; }
+.role-card-inner {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+  background: var(--bg-glass);
+  height: 100%;
+}
+.role-card:has(input:checked) .role-card-inner {
+  border-color: var(--accent);
+  background: rgba(108,99,255,0.12);
+  box-shadow: 0 0 20px rgba(108,99,255,0.25);
+}
+.role-card-inner:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+</style>
+{% endblock %}

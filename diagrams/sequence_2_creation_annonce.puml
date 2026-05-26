@@ -1,0 +1,36 @@
+@startuml
+skinparam sequenceMessageAlign center
+skinparam backgroundColor #FEFEFE
+skinparam roundcorner 6
+
+title Séquence 2 — Vendeur crée une Annonce
+
+actor Vendeur as V
+participant "Views" as VW
+participant "@seller_required" as D
+participant "Media" as FS
+
+V -> VW : POST /accounts/login/
+VW --> V : Session ouverte
+
+V -> D : GET /listings/new/
+alt Non vendeur
+    D --> V : Accès refusé
+else Vendeur OK
+    D --> V : Formulaire création
+end
+
+V -> VW : POST /listings/new/ {données + images}
+VW -> VW : Validation formulaire
+alt Invalide
+    VW --> V : Erreurs affichées
+else Valide
+    VW -> VW : INSERT Listing
+    loop Chaque image
+        VW -> FS : Sauvegarder image
+        VW -> VW : INSERT ListingImage
+    end
+    VW --> V : Redirect /listings/<id>/
+end
+
+@enduml

@@ -1,0 +1,48 @@
+@startuml
+skinparam backgroundColor #FEFEFE
+skinparam ActivityBackgroundColor #D6EAF8
+skinparam ActivityBorderColor #2874A6
+skinparam ActivityDiamondBackgroundColor #FDEBD0
+skinparam ActivityDiamondBorderColor #CA6F1E
+skinparam roundcorner 8
+
+title Activité — Acheteur
+
+start
+:Parcourir les annonces;
+if (Annonce intéressante ?) then (Oui)
+    :Consulter le détail;
+    if (Connecté ?) then (Non)
+        :Se connecter / S'inscrire;
+        if (Auth réussie ?) then (Non)
+            stop
+        else (Oui)
+        endif
+    else (Oui)
+    endif
+    split
+        -> [Commenter];
+        :Saisir note (1-5) + texte;
+        :Commentaire publié;
+    split again
+        -> [Contacter vendeur];
+        if (Article vendu ?) then (Oui)
+            :Annonce indisponible;
+        else (Non)
+            :Envoyer message;
+            if (Accord trouvé ?) then (Oui)
+                :Laisser un avis vendeur;
+            else (Non)
+            endif
+        endif
+    split again
+        -> [Avis vendeur];
+        :Remplir formulaire avis;
+        :Avis publié sur profil;
+    end split
+else (Non)
+    :Affiner la recherche;
+endif
+:Gérer son profil;
+stop
+@enduml

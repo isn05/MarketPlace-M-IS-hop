@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block title %}Mi Shop — {% trans "Accueil" %}{% endblock %}
+
+{% block content %}
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero">
+  <div class="hero-3d-bg">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+  </div>
+  <div class="container">
+    <div class="row align-items-center">
+
+      <!-- Texte gauche -->
+      <div class="col-lg-6">
+        <h1 class="hero-title">
+          {% trans "Achetez & vendez" %}<br>
+          <span class="gradient-text">{% trans "en toute confiance" %}</span>
+        </h1>
+        <p class="hero-subtitle">
+          {% if LANGUAGE_CODE == 'en' %}
+            The Moroccan marketplace connecting local buyers and sellers. Secure, simple and ultra-fast.
+          {% else %}
+            La marketplace marocaine qui met en relation acheteurs et vendeurs locaux. Sécurisé, simple et ultra-rapide.
+          {% endif %}
+        </p>
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="{% url 'listings_list' %}" class="btn-primary-3d">
+            <i class="bi bi-grid-3x3-gap"></i> {% trans "Explorer les annonces" %}
+          </a>
+          {% if user.is_authenticated and user.is_seller %}
+          <a href="{% url 'create_listing' %}" class="btn-outline-3d">
+            <i class="bi bi-plus-circle"></i>
+            {% if LANGUAGE_CODE == 'en' %}Post a listing{% else %}Publier une annonce{% endif %}
+          </a>
+          {% elif not user.is_authenticated %}
+          <a href="{% url 'register' %}" class="btn-outline-3d">
+            <i class="bi bi-person-plus"></i> {% trans "Créer un compte" %}
+          </a>
+          {% endif %}
+        </div>
+
+        <!-- Stats -->
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hero-stat-value counter-anim" data-target="{{ total_count }}">{{ total_count }}</span>
+            <span class="hero-stat-label">{% if LANGUAGE_CODE == 'en' %}Active listings{% else %}Annonces actives{% endif %}</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-value">100%</span>
+            <span class="hero-stat-label">{% if LANGUAGE_CODE == 'en' %}Secure{% else %}Sécurisé{% endif %}</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-value">{% if LANGUAGE_CODE == 'en' %}Free{% else %}Gratuit{% endif %}</span>
+            <span class="hero-stat-label">{% if LANGUAGE_CODE == 'en' %}Registration{% else %}Inscription{% endif %}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cartes 3D flottantes côté droit -->
+      <div class="col-lg-6 d-none d-lg-flex justify-content-center">
+        <div style="position:relative;width:400px;height:300px;perspective:800px;">
+          <div class="glass-card" style="position:absolute;top:20px;right:0;width:180px;padding:1rem;
+               transform:perspective(500px) rotateY(-15deg) rotateX(5deg);
+               animation:float3d 6s ease-in-out infinite;">
+            <div style="font-size:2rem;">📱</div>
+            <div style="font-weight:700;color:var(--text-primary);font-size:0.9rem;">iPhone 14 Pro</div>
+            <div class="listing-price" style="font-size:1.1rem;">8 500 DH</div>
+          </div>
+          <div class="glass-card" style="position:absolute;bottom:20px;left:0;width:180px;padding:1rem;
+               transform:perspective(500px) rotateY(15deg) rotateX(-5deg);
+               animation:float3d 6s ease-in-out infinite;animation-delay:-2s;">
+            <div style="font-size:2rem;">🚗</div>
+            <div style="font-weight:700;color:var(--text-primary);font-size:0.9rem;">Dacia Logan</div>
+            <div class="listing-price" style="font-size:1.1rem;">68 000 DH</div>
+          </div>
+          <div class="glass-card" style="position:absolute;top:50%;left:50%;
+               transform:translate(-50%,-50%) perspective(500px) rotateX(10deg);
+               width:160px;padding:1rem;
+               animation:float3d 8s ease-in-out infinite;animation-delay:-4s;">
+            <div style="font-size:2rem;">💻</div>
+            <div style="font-weight:700;color:var(--text-primary);font-size:0.9rem;">MacBook Pro M2</div>
+            <div class="listing-price" style="font-size:1.1rem;">16 500 DH</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CATÉGORIES ══════════ -->
+<section class="container mb-5">
+  <h2 class="section-title">{% trans "Parcourir par catégorie" %}</h2>
+  <div class="d-flex flex-wrap gap-2">
+    {% for cat_value, cat_label in categories %}
+    <a href="{% url 'listings_list' %}?category={{ cat_value }}" class="category-pill">
+      {% if cat_value == 'electronique' %}📱
+      {% elif cat_value == 'vetements' %}👕
+      {% elif cat_value == 'meubles' %}🛋️
+      {% elif cat_value == 'vehicules' %}🚗
+      {% elif cat_value == 'livres' %}📚
+      {% elif cat_value == 'sport' %}⚽
+      {% elif cat_value == 'maison' %}🏠
+      {% elif cat_value == 'informatique' %}💻
+      {% else %}📦{% endif %}
+      {{ cat_label }}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ══════════ DERNIÈRES ANNONCES ══════════ -->
+<section class="container mb-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="section-title mb-0">{% trans "Dernières annonces" %}</h2>
+    <a href="{% url 'listings_list' %}" class="btn-outline-3d">
+      {% trans "Voir toutes les annonces" %} <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+
+  {% if listings %}
+  <div class="row g-4">
+    {% for listing in listings %}
+    <div class="col-xl-3 col-lg-4 col-md-6">
+      <div class="listing-card-wrapper">
+        <a href="{% url 'listing_detail' listing.pk %}" style="text-decoration:none;">
+          <div class="listing-card">
+            <div class="listing-card-img">
+              {% if listing.get_main_image %}
+                <img src="{{ listing.get_main_image }}" alt="{{ listing.title }}" loading="lazy">
+              {% else %}
+                <div class="placeholder-img">
+                  {% if listing.category == 'electronique' %}📱
+                  {% elif listing.category == 'vehicules' %}🚗
+                  {% elif listing.category == 'informatique' %}💻
+                  {% elif listing.category == 'vetements' %}👕
+                  {% elif listing.category == 'livres' %}📚
+                  {% else %}📦{% endif %}
+                </div>
+              {% endif %}
+              {% if listing.is_sold %}
+              <div class="listing-sold-badge">{% if LANGUAGE_CODE == 'en' %}Sold{% else %}Vendu{% endif %}</div>
+              {% endif %}
+            </div>
+            <div class="listing-card-body">
+              <span class="listing-badge">{{ listing.get_category_display }}</span>
+              <div class="listing-title">{{ listing.title }}</div>
+              <div class="listing-city">
+                <i class="bi bi-geo-alt"></i> {{ listing.city }}
+                <span style="float:right;color:var(--text-muted);font-size:0.75rem;">
+                  {{ listing.created_at|timesince }}
+                </span>
+              </div>
+              <div class="listing-price">{{ listing.price }} DH</div>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="text-center mt-5">
+    <a href="{% url 'listings_list' %}" class="btn-primary-3d" style="padding:0.8rem 2.5rem;font-size:1rem;">
+      <i class="bi bi-grid-3x3-gap"></i> {% trans "Voir toutes les annonces" %} ({{ total_count }})
+    </a>
+  </div>
+
+  {% else %}
+  <div class="glass-card p-5 text-center">
+    <div style="font-size:4rem;margin-bottom:1rem;">📭</div>
+    <h4 style="color:var(--text-primary);">{% if LANGUAGE_CODE == 'en' %}No listings yet{% else %}Aucune annonce pour le moment{% endif %}</h4>
+    <p style="color:var(--text-muted);">{% if LANGUAGE_CODE == 'en' %}Be the first to post!{% else %}Soyez le premier à publier !{% endif %}</p>
+    {% if user.is_authenticated and user.is_seller %}
+    <a href="{% url 'create_listing' %}" class="btn-primary-3d mt-2">
+      <i class="bi bi-plus-circle"></i> {% if LANGUAGE_CODE == 'en' %}Post a listing{% else %}Publier une annonce{% endif %}
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<!-- ══════════ CTA ══════════ -->
+{% if not user.is_authenticated %}
+<section class="container mb-5">
+  <div class="glass-card p-5 text-center"
+       style="background:linear-gradient(135deg,rgba(var(--accent-rgb),0.15),rgba(var(--accent2-rgb),0.1));">
+    <h2 style="color:var(--text-primary);font-weight:900;margin-bottom:1rem;">
+      {% if LANGUAGE_CODE == 'en' %}Ready to buy or sell?{% else %}Prêt à vendre ou acheter ?{% endif %}
+    </h2>
+    <p style="color:var(--text-secondary);margin-bottom:2rem;font-size:1.1rem;">
+      {% if LANGUAGE_CODE == 'en' %}Create your free account and start now.{% else %}Créez votre compte gratuitement et commencez dès maintenant.{% endif %}
+    </p>
+    <div class="d-flex gap-3 justify-content-center">
+      <a href="{% url 'register' %}" class="btn-primary-3d">
+        <i class="bi bi-person-plus"></i> {% trans "Créer un compte" %}
+      </a>
+      <a href="{% url 'login' %}" class="btn-outline-3d">
+        <i class="bi bi-box-arrow-in-right"></i>
+        {% if LANGUAGE_CODE == 'en' %}Log in{% else %}Se connecter{% endif %}
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}Messagerie — Mi Shop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="page-title-3d mb-0">
+        <i class="bi bi-chat-dots me-2"></i>Messagerie
+      </h1>
+      {% if unread_messages_count > 0 %}
+      <p style="color:var(--accent2);font-weight:600;margin:0;font-size:0.9rem;margin-top:4px;">
+        🔴 {{ unread_messages_count }} message{{ unread_messages_count|pluralize }} non lu{{ unread_messages_count|pluralize }}
+      </p>
+      {% else %}
+      <p style="color:var(--text-muted);margin:0;font-size:0.85rem;margin-top:4px;">
+        ✅ Tout est lu
+      </p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if conv_data %}
+  <div class="glass-card overflow-hidden">
+    {% for item in conv_data %}
+    <a href="{% url 'conversation_detail' item.latest_conv.pk %}"
+       style="display:flex;align-items:center;gap:1rem;padding:1.1rem 1.3rem;
+              border-bottom:1px solid var(--border-light);text-decoration:none;
+              transition:var(--transition);position:relative;
+              background:{% if item.unread > 0 %}rgba(var(--accent-rgb),0.06){% else %}transparent{% endif %};"
+       onmouseover="this.style.background='rgba(var(--accent-rgb),0.05)'"
+       onmouseout="this.style.background='{% if item.unread > 0 %}rgba(var(--accent-rgb),0.06){% else %}transparent{% endif %}'">
+
+      <!-- Barre colorée gauche si non-lu -->
+      {% if item.unread > 0 %}
+      <div style="position:absolute;left:0;top:0;bottom:0;width:3px;
+                  background:linear-gradient(180deg,var(--accent),var(--accent2));
+                  border-radius:0 3px 3px 0;"></div>
+      {% endif %}
+
+      <!-- Avatar -->
+      <div style="position:relative;flex-shrink:0;">
+        {% if item.other.photo %}
+          <img src="{{ item.other.photo.url }}" width="50" height="50"
+               style="border-radius:50%;object-fit:cover;
+                      box-shadow:{% if item.unread > 0 %}0 0 0 2px var(--accent){% else %}0 0 0 2px var(--border-light){% endif %},var(--shadow-sm);">
+        {% else %}
+          <div style="width:50px;height:50px;border-radius:50%;
+                      background:linear-gradient(135deg,var(--accent),var(--accent2));
+                      display:flex;align-items:center;justify-content:center;
+                      font-weight:800;color:white;font-size:1.1rem;
+                      box-shadow:{% if item.unread > 0 %}0 0 0 2px var(--accent){% else %}0 0 0 2px var(--border-light){% endif %},var(--shadow-sm);">
+            {{ item.other.username.0|upper }}
+          </div>
+        {% endif %}
+        {% if item.unread > 0 %}
+        <span style="position:absolute;bottom:1px;right:1px;
+                     width:13px;height:13px;border-radius:50%;
+                     background:var(--accent2);
+                     border:2px solid var(--bg-primary);
+                     animation:pulse-badge 1.5s infinite;"></span>
+        {% endif %}
+      </div>
+
+      <!-- Infos -->
+      <div style="flex:1;min-width:0;">
+
+        <!-- Ligne 1 : nom + date -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+          <span style="font-weight:{% if item.unread > 0 %}800{% else %}600{% endif %};
+                       color:var(--text-primary);font-size:0.93rem;">
+            {{ item.other.get_full_name|default:item.other.username }}
+          </span>
+          <span style="color:var(--text-muted);font-size:0.71rem;white-space:nowrap;margin-left:8px;">
+            {% if item.last %}{{ item.last.created_at|timesince }}{% endif %}
+          </span>
+        </div>
+
+        <!-- Ligne 2 : annonce(s) -->
+        <div style="margin-bottom:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="color:var(--accent);font-size:0.74rem;
+                       white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;">
+            <i class="bi bi-tag me-1"></i>{{ item.latest_conv.listing.title }} — {{ item.latest_conv.listing.price }} DH
+          </span>
+          {% if item.listing_count > 1 %}
+          <span style="background:rgba(var(--accent-rgb),0.12);color:var(--accent);
+                       border:1px solid rgba(var(--accent-rgb),0.2);
+                       border-radius:50px;padding:1px 8px;font-size:0.68rem;font-weight:700;
+                       white-space:nowrap;">
+            +{{ item.listing_count|add:"-1" }} autre{{ item.listing_count|add:"-1"|pluralize }}
+          </span>
+          {% endif %}
+        </div>
+
+        <!-- Ligne 3 : dernier message -->
+        {% if item.last %}
+        <div style="color:{% if item.unread > 0 %}var(--text-secondary){% else %}var(--text-muted){% endif %};
+                    font-size:0.82rem;
+                    font-weight:{% if item.unread > 0 %}600{% else %}400{% endif %};
+                    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+          {% if item.last.sender == request.user %}
+            <span style="color:var(--text-muted);">Vous : </span>
+          {% endif %}
+          {{ item.last.content|truncatechars:60 }}
+        </div>
+        {% else %}
+        <div style="color:var(--text-muted);font-size:0.82rem;font-style:italic;">
+          Aucun message encore
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Badge non-lus ou coche -->
+      {% if item.unread > 0 %}
+      <div style="flex-shrink:0;
+                  background:linear-gradient(135deg,var(--accent2),#e11d48);
+                  color:white;font-size:0.71rem;font-weight:800;
+                  min-width:22px;height:22px;border-radius:50px;
+                  display:flex;align-items:center;justify-content:center;
+                  padding:0 5px;
+                  box-shadow:0 4px 10px rgba(var(--accent2-rgb),0.45),0 0 0 3px rgba(var(--accent2-rgb),0.12);">
+        {{ item.unread }}
+      </div>
+      {% else %}
+      <i class="bi bi-check2-all" style="flex-shrink:0;color:var(--accent);font-size:1.05rem;opacity:0.5;"></i>
+      {% endif %}
+
+    </a>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="glass-card p-5 text-center">
+    <div style="font-size:4rem;margin-bottom:1rem;">💬</div>
+    <h4 style="color:var(--text-primary);">Aucune conversation</h4>
+    <p style="color:var(--text-muted);">Vos échanges avec vendeurs et acheteurs apparaîtront ici.</p>
+    <a href="{% url 'listings_list' %}" class="btn-primary-3d mt-2">
+      <i class="bi bi-grid"></i> Parcourir les annonces
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-refresh des non-lus toutes les 30 secondes
+setInterval(() => {
+  fetch(window.location.href)
+    .then(r => r.text())
+    .then(html => {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      // Mettre à jour le badge navbar
+      const newBadge = doc.getElementById('msg-badge');
+      const oldBadge = document.getElementById('msg-badge');
+      if (newBadge && oldBadge) oldBadge.outerHTML = newBadge.outerHTML;
+      else if (newBadge && !oldBadge) {
+        const icon = document.querySelector('[href*="messaging"]');
+        if (icon) icon.insertAdjacentHTML('beforeend', newBadge.outerHTML);
+      } else if (!newBadge && oldBadge) {
+        oldBadge.remove();
+      }
+    }).catch(() => {});
+}, 30000);
+</script>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block title %}{% if LANGUAGE_CODE == 'en' %}All listings{% else %}Toutes les annonces{% endif %} — Mi Shop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- En-tête page -->
+  <div class="mb-4">
+    <h1 class="page-title-3d mb-1">
+      <i class="bi bi-grid-3x3-gap me-2"></i>{% trans "Annonces" %}
+    </h1>
+    <p style="color:var(--text-muted);font-size:0.9rem;">
+      {% if has_filter %}
+        <strong style="color:var(--accent);">{{ total_count }}</strong>
+        {% if LANGUAGE_CODE == 'en' %}result{{ total_count|pluralize }} found{% else %}résultat{{ total_count|pluralize }} trouvé{{ total_count|pluralize }}{% endif %}
+      {% else %}
+        <strong style="color:var(--accent);">{{ total_count }}</strong>
+        {% if LANGUAGE_CODE == 'en' %}listing{{ total_count|pluralize }} available{% else %}annonce{{ total_count|pluralize }} disponible{{ total_count|pluralize }}{% endif %}
+      {% endif %}
+    </p>
+  </div>
+
+  <!-- ══ BARRE DE RECHERCHE ══ -->
+  <div class="glass-card p-4 mb-4"
+       style="transform:perspective(800px) rotateX(1deg);transition:var(--transition);"
+       onmouseover="this.style.transform='perspective(800px) rotateX(0deg)'"
+       onmouseout="this.style.transform='perspective(800px) rotateX(1deg)'">
+    <form method="get" id="search-form">
+      <div class="row g-3 align-items-end">
+
+        <div class="col-lg-4 col-md-12">
+          <label class="form-label">
+            <i class="bi bi-search me-1"></i>{% if LANGUAGE_CODE == 'en' %}Search{% else %}Rechercher{% endif %}
+          </label>
+          <input type="text" name="q" value="{{ form.q.value|default:'' }}"
+                 class="form-control"
+                 placeholder="{% if LANGUAGE_CODE == 'en' %}Title, description...{% else %}Titre, description...{% endif %}"
+                 oninput="debounceSubmit()">
+        </div>
+
+        <div class="col-lg-2 col-md-4">
+          <label class="form-label">
+            <i class="bi bi-tag me-1"></i>{% if LANGUAGE_CODE == 'en' %}Category{% else %}Catégorie{% endif %}
+          </label>
+          <select name="category" class="form-control" onchange="this.form.submit()">
+            <option value="">{% if LANGUAGE_CODE == 'en' %}All{% else %}Toutes{% endif %}</option>
+            {% for val, label in categories %}
+            <option value="{{ val }}" {% if form.category.value == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-lg-2 col-md-4">
+          <label class="form-label">
+            <i class="bi bi-geo-alt me-1"></i>{% if LANGUAGE_CODE == 'en' %}City{% else %}Ville{% endif %}
+          </label>
+          <input type="text" name="city" value="{{ form.city.value|default:'' }}"
+                 class="form-control" placeholder="Casablanca..."
+                 oninput="debounceSubmit()">
+        </div>
+
+        <div class="col-lg-2 col-md-2">
+          <label class="form-label">{% if LANGUAGE_CODE == 'en' %}Min price (DH){% else %}Prix min (DH){% endif %}</label>
+          <input type="number" name="price_min" min="0" step="1"
+                 value="{{ form.price_min.value|default:'' }}"
+                 class="form-control" placeholder="0">
+        </div>
+
+        <div class="col-lg-2 col-md-2">
+          <label class="form-label">{% if LANGUAGE_CODE == 'en' %}Max price (DH){% else %}Prix max (DH){% endif %}</label>
+          <input type="number" name="price_max" min="0" step="1"
+                 value="{{ form.price_max.value|default:'' }}"
+                 class="form-control" placeholder="∞">
+        </div>
+
+      </div>
+
+      <div class="d-flex gap-2 mt-3 flex-wrap">
+        <button type="submit" class="btn-primary-3d">
+          <i class="bi bi-search"></i> {% if LANGUAGE_CODE == 'en' %}Search{% else %}Rechercher{% endif %}
+        </button>
+        {% if has_filter %}
+        <a href="{% url 'listings_list' %}" class="btn-outline-3d">
+          <i class="bi bi-x-circle"></i> {% if LANGUAGE_CODE == 'en' %}Clear filters{% else %}Effacer les filtres{% endif %}
+        </a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <!-- ══ FILTRES RAPIDES ══ -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{% url 'listings_list' %}" class="category-pill {% if not form.category.value %}active{% endif %}">
+      🏷️ {% if LANGUAGE_CODE == 'en' %}All{% else %}Toutes{% endif %}
+    </a>
+    {% for cat_value, cat_label in categories %}
+    <a href="{% url 'listings_list' %}?category={{ cat_value }}"
+       class="category-pill {% if form.category.value == cat_value %}active{% endif %}">
+      {% if cat_value == 'electronique' %}📱
+      {% elif cat_value == 'vetements' %}👕
+      {% elif cat_value == 'meubles' %}🛋️
+      {% elif cat_value == 'vehicules' %}🚗
+      {% elif cat_value == 'livres' %}📚
+      {% elif cat_value == 'sport' %}⚽
+      {% elif cat_value == 'maison' %}🏠
+      {% elif cat_value == 'informatique' %}💻
+      {% else %}📦{% endif %}
+      {{ cat_label }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- ══ GRILLE DES ANNONCES ══ -->
+  {% if listings %}
+  <div class="row g-4" id="listings-grid">
+    {% for listing in listings %}
+    <div class="col-xl-3 col-lg-4 col-md-6">
+      <div class="listing-card-wrapper">
+        <a href="{% url 'listing_detail' listing.pk %}" style="text-decoration:none;">
+          <div class="listing-card">
+            <div class="listing-card-img">
+              {% if listing.get_main_image %}
+                <img src="{{ listing.get_main_image }}" alt="{{ listing.title }}" loading="lazy">
+              {% else %}
+                <div class="placeholder-img">
+                  {% if listing.category == 'electronique' %}📱
+                  {% elif listing.category == 'vehicules' %}🚗
+                  {% elif listing.category == 'informatique' %}💻
+                  {% elif listing.category == 'vetements' %}👕
+                  {% elif listing.category == 'livres' %}📚
+                  {% elif listing.category == 'sport' %}⚽
+                  {% elif listing.category == 'maison' %}🏠
+                  {% elif listing.category == 'meubles' %}🛋️
+                  {% else %}📦{% endif %}
+                </div>
+              {% endif %}
+              {% if listing.is_sold %}
+              <div class="listing-sold-badge">{% if LANGUAGE_CODE == 'en' %}Sold{% else %}Vendu{% endif %}</div>
+              {% endif %}
+            </div>
+            <div class="listing-card-body">
+              <span class="listing-badge">{{ listing.get_category_display }}</span>
+              <div class="listing-title">{{ listing.title }}</div>
+              <div class="listing-city">
+                <i class="bi bi-geo-alt"></i> {{ listing.city }}
+                <span style="float:right;color:var(--text-muted);font-size:0.75rem;">
+                  {{ listing.created_at|timesince }}
+                </span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;">
+                <div class="listing-price">{{ listing.price }} DH</div>
+                <div style="color:var(--text-muted);font-size:0.75rem;">
+                  <i class="bi bi-person"></i> {{ listing.seller.get_full_name|default:listing.seller.username }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="glass-card p-5 text-center">
+    <div style="font-size:4rem;margin-bottom:1rem;">🔍</div>
+    <h4 style="color:var(--text-primary);">{% if LANGUAGE_CODE == 'en' %}No listings found{% else %}Aucune annonce trouvée{% endif %}</h4>
+    <p style="color:var(--text-muted);margin-bottom:1.5rem;">
+      {% if LANGUAGE_CODE == 'en' %}Try other filters or clear them.{% else %}Essayez d'autres critères ou effacez les filtres.{% endif %}
+    </p>
+    <a href="{% url 'listings_list' %}" class="btn-outline-3d">
+      <i class="bi bi-x-circle"></i> {% if LANGUAGE_CODE == 'en' %}Clear filters{% else %}Effacer les filtres{% endif %}
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let debounceTimer;
+function debounceSubmit() {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => {
+    document.getElementById('search-form').submit();
+  }, 600);
+}
+</script>
+{% endblock %}

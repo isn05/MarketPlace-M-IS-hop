@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Modifier mon profil — Mi Shop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <h1 class="page-title-3d mb-1">Modifier mon profil</h1>
+      <p style="color:var(--text-muted);margin-bottom:2rem;">Mettez à jour vos informations personnelles</p>
+
+      <div class="glass-card p-4 p-md-5">
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+
+          <!-- Photo preview -->
+          <div class="text-center mb-4">
+            {% if user.photo %}
+              <img src="{{ user.photo.url }}" id="avatar-preview" class="profile-avatar" style="cursor:pointer;"
+                   onclick="document.getElementById('id_photo').click()" title="Cliquer pour changer">
+            {% else %}
+              <div id="avatar-placeholder" class="profile-avatar-placeholder mx-auto" style="cursor:pointer;"
+                   onclick="document.getElementById('id_photo').click()" title="Cliquer pour ajouter une photo">
+                {{ user.username.0|upper }}
+              </div>
+              <img id="avatar-preview" class="profile-avatar mx-auto" style="display:none;cursor:pointer;"
+                   onclick="document.getElementById('id_photo').click()">
+            {% endif %}
+            <div style="color:var(--text-muted);font-size:0.8rem;margin-top:0.5rem;">Cliquez pour changer la photo</div>
+            <input type="file" id="id_photo" name="photo" accept="image/*" style="display:none;"
+                   onchange="previewAvatar(this)">
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Prénom</label>
+              {{ form.first_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Nom</label>
+              {{ form.last_name }}
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label"><i class="bi bi-envelope me-1"></i>Email</label>
+            {{ form.email }}
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label"><i class="bi bi-geo-alt me-1"></i>Ville</label>
+              {{ form.city }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label"><i class="bi bi-telephone me-1"></i>Téléphone</label>
+              {{ form.phone }}
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label"><i class="bi bi-text-paragraph me-1"></i>Biographie</label>
+            {{ form.bio }}
+          </div>
+
+          <div class="d-flex gap-3 justify-content-end">
+            <a href="{% url 'profile' user.username %}" class="btn-outline-3d">
+              <i class="bi bi-x-circle"></i> Annuler
+            </a>
+            <button type="submit" class="btn-primary-3d">
+              <i class="bi bi-check-circle"></i> Enregistrer
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function previewAvatar(input) {
+  if (!input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const preview = document.getElementById('avatar-preview');
+    const placeholder = document.getElementById('avatar-placeholder');
+    preview.src = e.target.result;
+    preview.style.display = 'block';
+    if (placeholder) placeholder.style.display = 'none';
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+</script>
+{% endblock %}

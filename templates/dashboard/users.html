@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Gestion Utilisateurs — Admin{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+    <a href="{% url 'dashboard' %}" class="btn-outline-3d" style="padding:0.4rem 0.9rem;">
+      <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+      <h1 class="page-title-3d mb-0">👥 Utilisateurs</h1>
+      <p style="color:var(--text-muted);margin:0;">{{ users.count }} membre(s) enregistré(s)</p>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="glass-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <input type="text" name="q" value="{{ q }}" class="form-control"
+               placeholder="🔍  Rechercher nom, email, username...">
+      </div>
+      <div class="col-md-3">
+        <select name="role" class="form-control">
+          <option value="">Tous les rôles</option>
+          <option value="seller" {% if role == 'seller' %}selected{% endif %}>🏪 Vendeurs</option>
+          <option value="buyer"  {% if role == 'buyer'  %}selected{% endif %}>🛍️ Acheteurs</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn-primary-3d w-100">Filtrer</button>
+      </div>
+      <div class="col-md-2">
+        <a href="{% url 'dashboard_users' %}" class="btn-outline-3d w-100">Effacer</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="glass-card overflow-hidden">
+    <!-- En-tête tableau -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 120px 100px 130px;gap:1rem;padding:0.75rem 1.25rem;border-bottom:1px solid var(--border);background:var(--bg-glass);">
+      <div style="color:var(--text-muted);font-size:0.75rem;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Utilisateur</div>
+      <div style="color:var(--text-muted);font-size:0.75rem;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Email</div>
+      <div style="color:var(--text-muted);font-size:0.75rem;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Rôle</div>
+      <div style="color:var(--text-muted);font-size:0.75rem;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Annonces</div>
+      <div style="color:var(--text-muted);font-size:0.75rem;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Actions</div>
+    </div>
+
+    {% for u in users %}
+    <div style="display:grid;grid-template-columns:1fr 1fr 120px 100px 130px;gap:1rem;align-items:center;padding:1rem 1.25rem;border-bottom:1px solid var(--border);transition:var(--transition);{% if not u.is_active %}opacity:0.5;{% endif %}"
+         onmouseover="this.style.background='var(--bg-glass)'" onmouseout="this.style.background=''">
+
+      <!-- Utilisateur -->
+      <div style="display:flex;align-items:center;gap:0.75rem;min-width:0;">
+        {% if u.photo %}
+          <img src="{{ u.photo.url }}" width="38" height="38"
+               style="border-radius:50%;object-fit:cover;border:2px solid var(--accent);flex-shrink:0;">
+        {% else %}
+          <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:0.9rem;flex-shrink:0;">
+            {{ u.username.0|upper }}
+          </div>
+        {% endif %}
+        <div style="min-width:0;">
+          <a href="{% url 'profile' u.username %}"
+             style="font-weight:700;color:var(--text-primary);text-decoration:none;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;">
+            {{ u.get_full_name|default:u.username }}
+          </a>
+          <div style="color:var(--text-muted);font-size:0.72rem;">@{{ u.username }}
+            {% if u.is_superuser %}<span style="color:var(--warning);">👑 Super</span>
+            {% elif u.is_staff %}<span style="color:var(--accent);">⚙️ Admin</span>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div style="color:var(--text-muted);font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ u.email }}</div>
+
+      <!-- Rôle -->
+      <div>
+        <span style="font-size:0.72rem;padding:3px 10px;border-radius:50px;
+          {% if u.role == 'seller' %}background:rgba(67,233,123,0.15);color:var(--success);border:1px solid rgba(67,233,123,0.3);
+          {% else %}background:rgba(116,185,255,0.15);color:var(--info);border:1px solid rgba(116,185,255,0.3);{% endif %}">
+          {% if u.role == 'seller' %}🏪 Vendeur{% else %}🛍️ Acheteur{% endif %}
+        </span>
+      </div>
+
+      <!-- Annonces -->
+      <div style="color:var(--text-secondary);font-size:0.85rem;text-align:center;">
+        <span style="font-weight:700;color:var(--text-primary);">{{ u.listings_count }}</span> annonce(s)
+      </div>
+
+      <!-- Actions -->
+      <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+        <!-- Activer/Désactiver -->
+        <a href="{% url 'user_toggle_active' u.pk %}"
+           style="padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;text-decoration:none;
+                  {% if u.is_active %}background:rgba(255,101,132,0.15);color:var(--danger);border:1px solid rgba(255,101,132,0.3);
+                  {% else %}background:rgba(67,233,123,0.15);color:var(--success);border:1px solid rgba(67,233,123,0.3);{% endif %}"
+           title="{% if u.is_active %}Désactiver{% else %}Activer{% endif %}">
+          {% if u.is_active %}🔒 Désact.{% else %}✅ Activer{% endif %}
+        </a>
+        {% if not u.is_superuser %}
+        <!-- Promouvoir/Rétrograder admin -->
+        <a href="{% url 'user_toggle_staff' u.pk %}"
+           style="padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;text-decoration:none;
+                  background:rgba(108,99,255,0.15);color:var(--accent);border:1px solid rgba(108,99,255,0.3);"
+           title="{% if u.is_staff %}Retirer admin{% else %}Rendre admin{% endif %}">
+          {% if u.is_staff %}⚙️ -Admin{% else %}⚙️ +Admin{% endif %}
+        </a>
+        <!-- Supprimer -->
+        <a href="{% url 'user_delete' u.pk %}"
+           style="padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;text-decoration:none;
+                  background:rgba(255,101,132,0.15);color:var(--danger);border:1px solid rgba(255,101,132,0.3);">
+          🗑️
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <div class="p-5 text-center" style="color:var(--text-muted);">
+      <div style="font-size:3rem;">👤</div>
+      <p>Aucun utilisateur trouvé</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

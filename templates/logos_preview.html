@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Choix du logo — Mi Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;900&family=Pacifico&family=Righteous&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#111; font-family:'Inter',sans-serif; padding:40px 20px; }
+  h1 { color:#fff; text-align:center; margin-bottom:10px; font-size:1.4rem; }
+  p  { color:#888; text-align:center; margin-bottom:40px; font-size:0.9rem; }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:24px; max-width:1100px; margin:0 auto; }
+
+  .card {
+    background:#1a1a2e;
+    border:2px solid #333;
+    border-radius:20px;
+    padding:32px 20px;
+    text-align:center;
+    cursor:pointer;
+    transition:all 0.25s;
+    position:relative;
+  }
+  .card:hover { border-color:#ec4899; transform:translateY(-4px); box-shadow:0 12px 40px rgba(236,72,153,0.3); }
+  .card .num {
+    position:absolute; top:12px; left:16px;
+    font-size:0.72rem; font-weight:700; color:#555;
+    text-transform:uppercase; letter-spacing:1px;
+  }
+  .logo-box { margin-bottom:20px; display:flex; justify-content:center; align-items:center; height:90px; }
+  .card-name { color:#fff; font-weight:700; font-size:1rem; margin-bottom:4px; }
+  .card-desc { color:#666; font-size:0.78rem; }
+
+  /* dark preview */
+  .preview-dark { background:#07070f; border-radius:10px; padding:12px 20px; display:inline-flex; align-items:center; gap:8px; margin-bottom:6px; }
+  /* light preview */
+  .preview-light { background:#fff0f7; border-radius:10px; padding:12px 20px; display:inline-flex; align-items:center; gap:8px; }
+  .previews { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
+</style>
+</head>
+<body>
+
+<h1>🎨 Choisis ton logo — Mi Shop</h1>
+<p>Clique sur celui que tu préfères et dis le numéro</p>
+
+<div class="grid">
+
+  <!-- LOGO 1 : Sac shopping dégradé -->
+  <div class="card">
+    <div class="num">Logo 1</div>
+    <div class="logo-box">
+      <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ec4899"/>
+            <stop offset="100%" stop-color="#f472b6"/>
+          </linearGradient>
+        </defs>
+        <rect x="8" y="28" width="64" height="46" rx="12" fill="url(#g1)"/>
+        <rect x="8" y="28" width="64" height="46" rx="12" fill="rgba(0,0,0,0.15)"/>
+        <path d="M27 28 C27 16 53 16 53 28" stroke="white" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <text x="40" y="60" text-anchor="middle" fill="white" font-family="Inter" font-weight="900" font-size="18">Mi</text>
+        <circle cx="30" cy="28" r="3" fill="white"/>
+        <circle cx="50" cy="28" r="3" fill="white"/>
+      </svg>
+    </div>
+    <div class="previews">
+      <div class="preview-dark">
+        <svg width="28" height="28" viewBox="0 0 80 80" fill="none">
+          <defs><linearGradient id="g1d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ec4899"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs>
+          <rect x="8" y="28" width="64" height="46" rx="12" fill="url(#g1d)"/>
+          <path d="M27 28 C27 16 53 16 53 28" stroke="white" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <text x="40" y="60" text-anchor="middle" fill="white" font-family="Inter" font-weight="900" font-size="18">Mi</text>
+        </svg>
+        <span style="color:white;font-weight:800;font-size:1rem;">Mi Shop</span>
+      </div>
+      <div class="preview-light">
+        <svg width="28" height="28" viewBox="0 0 80 80" fill="none">
+          <defs><linearGradient id="g1l" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ec4899"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs>
+          <rect x="8" y="28" width="64" height="46" rx="12" fill="url(#g1l)"/>
+          <path d="M27 28 C27 16 53 16 53 28" stroke="white" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <text x="40" y="60" text-anchor="middle" fill="white" font-family="Inter" font-weight="900" font-size="18">Mi</text>
+        </svg>
+        <span style="color:#3b0a28;font-weight:800;font-size:1rem;">Mi Shop</span>
+      </div>
+    </div>
+    <div class="card-name" style="margin-top:12px;">Sac Shopping</div>
+    <div class="card-desc">Classique, reconnaissable</div>
+  </div>
+
+  <!-- LOGO 2 : Monogramme MS -->
+  <div class="card">
+    <div class="num">Logo 2</div>
+    <div class="logo-box">
+      <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+        <defs>
+          <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ec4899"/>
+            <stop offset="100%" stop-color="#a78bfa"/>
+          </linearGradient>
+        </defs>
+        <circle cx="40" cy="40" r="36" fill="url(#g2)"/>
+        <text x="40" y="52" text-anchor="middle" fill="white" font-family="Inter" font-weight="900" font-size="30" letter-spacing="-2">MS</text>
+      </svg>
+    </div>
+    <div class="previews">
+      <div class="preview-dark">
+        <svg width="32" height="32" viewBox="0 0 80 80" fill="none">
+          <defs><linearGradient id="g2d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ec4899"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient></defs>
+          <circle cx="40" cy="40" r="36" fill="url(#g2d)"/>
+          <text x="40" y="52" text-anchor="middle" fill="white" font-family="Inter" font-weight="900" font-size="30" letter-spacing="-2">MS</text>
+        </svg>
+        <span style="color:white;font-weight:800;font-size:1rem;">Mi Shop</span>
+      </div>
+      <div class="preview-light">
+        <svg width="32" height="32" viewBox="0 0 80 80" fill="none">
+          <defs><linearGradient id="g2l" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ec4899"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient></defs>
+          <circle cx="40" cy="40" r="36" fill="url(#g2l)"/>
+          <text x="40" y="52" text-anchor="middle" fill="white" font-family="Inter" font-weight="900" font-size="30" letter-spacing="-2">MS</text>
+        </svg>
+        <span style="color:#3b0a28;font-weight:800;font-size:1rem;">Mi Shop</span>
+      </div>
+    </div>
+    <div class="card-name" style="margin-top:12px;">Monogramme MS</div>
+    <div class="card-desc">Moderne, minimaliste</div>
+  </div>
+
+  <!-- LOGO 3 : Étoile + panier -->
+  <div class="card">
+    <div class="num">Logo 3</div>
+    <div class="logo-box">
+      <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+        <defs>
+          <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f472b6"/>
+            <stop offset="100%" stop-color="#fb7185"/>
+          </linearGradient>
+        </defs>
+        <rect width="80" height="80" rx="20" fill="url(#g3)"/>
+        <!-- panier -->
+        <path d="M18 26 L24 26 L32 52 L56 52 L62 34 L26 34" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <!-- roues -->
+        <circle cx="34" cy="58" r="4" fill="white"/>
+        <circle cx="52" cy="58" r="4" fill="white"/>
+        <!-- étoile -->
+        <path d="M55 18 L56.8 23.6 L62.5 23.6 L58 27 L59.8 32.6 L55 29.2 L50.2 32.6 L52 27 L47.5 23.6 L53.2 23.6 Z" fill="white"/>
+      </svg>
+    </div>
+    <div class="previews">
+      <div class="preview-dark">
+        <svg width="32" height="32" viewBox="0 0 80 80" fill="none">
+          <defs><linearGradient id="g3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#fb7185"/></linearGradient></defs>
+          <rect width="80" height="80" rx="20" fill="url(#g3d)"/>
+          <path d="M18 26 L24 26 L32 52 L56 52 L62 34 L26 34" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="34" cy="58" r="4" fill="white"/><circle cx="52" cy="58" r="4" fill="white"/>
+          <path d="M55 18 L56.8 23.6 L62.5 23.6 L58 27 L59.8 32.6 L55 29.2 L50.2 32.6 L52 27 L47.5 23.6 L53.2 23.6 Z" fill="white"/>
+        </svg>
+        <span style="color:white;font-weight:800;font-size:1rem;">Mi Shop</span>
+      </div>
+      <div class="preview-light">
+        <svg width="32" height="32" viewBox="0 0 80 80" fill="none">
+          <defs><linearGradient id="g3l" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#fb7185"/></linearGradient></defs>
+          <rect width="80" height="80" rx="20" fill="url(#g3l)"/>
+          <path d="M18 26 L24 26 L32 52 L56 52 L62 34 L26 34" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="34" cy="58" r="4" fill="white"/><circle cx="52" cy="58" r="4" fill="white"/>
+          <path d="M55 18 L56.8 23.6 L62.5 23.6 L58 27 L59.8 32.6 L55 29.2 L50.2 32.6 L52 27 L47.5 23.6 L53.2 23.6 Z" fill="white"/>
+        </svg>
+        <span style="color:#3b0a28;font-weight:800;font-size:1rem;">Mi Shop</span>
+      </div>
+    </div>
+    <div class="card-name" style="margin-top:12px;">Panier étoilé</div>
+    <div class="card-desc">Shopping premium</div>
+  </div>
+
+  <!-- LOGO 4 : Cœur boutique -->
+  <div class="card">
+    <div class="num">Logo 4</div>
+    <div class="logo-box">
+      <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+        <defs>
+          <linearGradient id="g4" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ec4899"/>
+            <stop offset="100%" stop-color="#f472b6"/>
+          </linearGradient>
+        </defs>
+        <!-- Cœur -->
+        <path d="M40 68 C40 68 8 50 8 28 C8 18 16 12 24 12 C30 12 36 16 40 22 C44 16 50 12 56 12 C64 12 72 18 72 28 C72 50 40 68 40 68Z" fill="url(#g4)"/>
+        <!-- tag/boutique -->
+        <rect x="27" y="30" width="26" height="20" rx="5" fill="white" opacity="0.9"/>
+        <text x="40" y="45" text-anchor="middle" fill="#ec4899" font-family="Inter" font-weight="900" font-size="11">Mi</text>
+      </svg>
+    </div>
+    <div class="previews">
+      <div class="preview-dark">
+        <svg width="32" height="32" viewBox="0 0 80 80" fill="none">
+          <defs><linearGradient id="g4d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ec4899"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs>
+          <path d="M40 68 C40 68 8 50 8 28 C8 18 16 12 24 12 C30 12 36 16 40 22 C44 16 50 12 56 12 C64 12 72 18 72 28 C72 50 40 68 40 68Z" fill="url(#g4d)"/>
+          <rect x="27" y="30" width="26" height="20" rx="5" fill="white" opacity="0.9"/>
+          <text x="40" y="45" text-anchor="middle" fill="#ec4899" font-family="Inter" font-weight="900" font-size="11">Mi</text>
+        </svg>
+        <span style="color:white;font-weight:800;font-size:1rem;">Mi Shop</span>
+      </div>
+      <div class="preview-light">
+        <svg width="32" height="32" viewBox="0 0 80 80" fill="none">
+          <defs><linearGradient id="g4l" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ec4899"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs>
+          <path d="M40 68 C40 68 8 50 8 28 C8 18 16 12 24 12 C30 12 36 16 40 22 C44 16 50 12 56 12 C64 12 72 18 72 28 C72 50 40 68 40 68Z" fill="url(#g4l)"/>
+          <rect x="27" y="30" width="26" height="20" rx="5" fill="white" opacity="0.9"/>
+          <text x="40" y="45" text-anchor="middle" fill="#ec4899" font-family="Inter" font-weight="900" font-size="11">Mi</text>
+        </svg>
+        <span style="color:#3b0a28;font-weight:800;font-size:1rem;">Mi Shop</span>
+      </div>
+    </div>
+    <div class="card-name" style="margin-top:12px;">Cœur boutique</div>
+    <div class="card-desc">Chaleureux, féminin</div>
+  </div>
+
+  <!-- LOGO 5 : Texte stylisé -->
+  <div class="card">
+    <div class="num">Logo 5</div>
+    <div class="logo-box">
+      <div style="text-align:center;line-height:1;">
+        <span style="font-family:'Pacifico',cursive;font-size:2.6rem;background:linear-gradient(135deg,#ec4899,#f472b6,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Mi Shop</span>
+      </div>
+    </div>
+    <div class="previews">
+      <div class="preview-dark">
+        <span style="font-family:'Pacifico',cursive;font-size:1.15rem;background:linear-gradient(135deg,#ec4899,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Mi Shop</span>
+      </div>
+      <div class="preview-light">
+        <span style="font-family:'Pacifico',cursive;font-size:1.15rem;background:linear-gradient(135deg,#ec4899,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Mi Shop</span>
+      </div>
+    </div>
+    <div class="card-name" style="margin-top:12px;">Pacifico (écriture)</div>
+    <div class="card-desc">Élégant, cursif, féminin</div>
+  </div>
+
+  <!-- LOGO 6 : Tag prix -->
+  <div class="card">
+    <div class="num">Logo 6</div>
+    <div class="logo-box">
+      <svg width="90" height="70" viewBox="0 0 90 70" fill="none">
+        <defs>
+          <linearGradient id="g6" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ec4899"/>
+            <stop offset="100%" stop-color="#f472b6"/>
+          </linearGradient>
+        </defs>
+        <!-- Tag shape -->
+        <path d="M10 10 L60 10 L80 35 L60 60 L10 60 Z" fill="url(#g6)"/>
+        <circle cx="24" cy="35" r="6" fill="white"/>
+        <text x="42" y="41" text-anchor="middle" fill="white" font-family="Inter" font-weight="900" font-size="16">Mi</text>
+      </svg>
+    </div>
+    <div class="previews">
+      <div class="preview-dark">
+        <svg width="36" height="28" viewBox="0 0 90 70" fill="none">
+          <defs><linearGradient id="g6d" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ec4899"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs>
+          <path d="M10 10 L60 10 L80 35 L60 60 L10 60 Z" fill="url(#g6d)"/>
+          <circle cx="24" cy="35" r="6" fill="white"/>
+          <text x="42" y="41" text-anchor="middle" fill="white" font-family="Inter" font-weight="900" font-size="16">Mi</text>
+        </svg>
+        <span style="color:white;font-weight:800;font-size:1rem;">Mi Shop</span>
+      </div>
+      <div class="preview-light">
+        <svg width="36" height="28" viewBox="0 0 90 70" fill="none">
+          <defs><linearGradient id="g6l" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ec4899"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs>
+          <path d="M10 10 L60 10 L80 35 L60 60 L10 60 Z" fill="url(#g6l)"/>
+          <circle cx="24" cy="35" r="6" fill="white"/>
+          <text x="42" y="41" text-anchor="middle" fill="white" font-family="Inter" font-weight="900" font-size="16">Mi</text>
+        </svg>
+        <span style="color:#3b0a28;font-weight:800;font-size:1rem;">Mi Shop</span>
+      </div>
+    </div>
+    <div class="card-name" style="margin-top:12px;">Étiquette prix</div>
+    <div class="card-desc">Unique, marketplace</div>
+  </div>
+
+  <!-- LOGO 7 : Spark / éclair -->
+  <div class="card">
+    <div class="num">Logo 7</div>
+    <div class="logo-box">
+      <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+        <defs>
+          <linearGradient id="g7" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ec4899"/>
+            <stop offset="50%" stop-color="#f472b6"/>
+            <stop offset="100%" stop-color="#a78bfa"/>
+          </linearGradient>
+        </defs>
+        <rect width="80" height="80" rx="22" fill="url(#g7)"/>
+        <!-- éclair -->
+        <path d="M46 8 L22 44 L38 44 L34 72 L58 36 L42 36 Z" fill="white"/>
+      </svg>
+    </div>
+    <div class="previews">
+      <div class="preview-dark">
+        <svg width="32" height="32" viewBox="0 0 80 80" fill="none">
+          <defs><linearGradient id="g7d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ec4899"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient></defs>
+          <rect width="80" height="80" rx="22" fill="url(#g7d)"/>
+          <path d="M46 8 L22 44 L38 44 L34 72 L58 36 L42 36 Z" fill="white"/>
+        </svg>
+        <span style="color:white;font-weight:800;font-size:1rem;">Mi Shop</span>
+      </div>
+      <div class="preview-light">
+        <svg width="32" height="32" viewBox="0 0 80 80" fill="none">
+          <defs><linearGradient id="g7l" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ec4899"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient></defs>
+          <rect width="80" height="80" rx="22" fill="url(#g7l)"/>
+          <path d="M46 8 L22 44 L38 44 L34 72 L58 36 L42 36 Z" fill="white"/>
+        </svg>
+        <span style="color:#3b0a28;font-weight:800;font-size:1rem;">Mi Shop</span>
+      </div>
+    </div>
+    <div class="card-name" style="margin-top:12px;">Éclair rapide</div>
+    <div class="card-desc">Dynamique, moderne</div>
+  </div>
+
+  <!-- LOGO 8 : Texte Nunito bold -->
+  <div class="card">
+    <div class="num">Logo 8</div>
+    <div class="logo-box">
+      <div style="text-align:center;">
+        <div style="display:inline-flex;align-items:center;gap:6px;">
+          <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#ec4899,#f472b6);display:flex;align-items:center;justify-content:center;">
+            <span style="color:white;font-weight:900;font-size:1.1rem;font-family:'Nunito',sans-serif;">M</span>
+          </div>
+          <span style="font-family:'Nunito',sans-serif;font-weight:900;font-size:1.8rem;background:linear-gradient(135deg,#ec4899,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-1px;">i Shop</span>
+        </div>
+      </div>
+    </div>
+    <div class="previews">
+      <div class="preview-dark">
+        <div style="display:inline-flex;align-items:center;gap:5px;">
+          <div style="width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#ec4899,#f472b6);display:flex;align-items:center;justify-content:center;">
+            <span style="color:white;font-weight:900;font-size:0.75rem;font-family:'Nunito',sans-serif;">M</span>
+          </div>
+          <span style="font-family:'Nunito',sans-serif;font-weight:900;font-size:1rem;background:linear-gradient(135deg,#ec4899,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">i Shop</span>
+        </div>
+      </div>
+      <div class="preview-light">
+        <div style="display:inline-flex;align-items:center;gap:5px;">
+          <div style="width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#ec4899,#f472b6);display:flex;align-items:center;justify-content:center;">
+            <span style="color:white;font-weight:900;font-size:0.75rem;font-family:'Nunito',sans-serif;">M</span>
+          </div>
+          <span style="font-family:'Nunito',sans-serif;font-weight:900;font-size:1rem;background:linear-gradient(135deg,#ec4899,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">i Shop</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-name" style="margin-top:12px;">Bloc M + texte</div>
+    <div class="card-desc">Propre, professionnel</div>
+  </div>
+
+</div>
+
+<p style="margin-top:40px;color:#555;font-size:0.85rem;">
+  Chaque logo est prévisualisé en fond sombre et fond rose bébé
+</p>
+
+</body>
+</html>

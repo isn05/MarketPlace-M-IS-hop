@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Connexion — Mi Shop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-4 col-md-6">
+      <div class="text-center mb-4">
+        <div style="font-size:3.5rem;">🔐</div>
+        <h1 class="page-title-3d">Connexion</h1>
+        <p style="color:var(--text-muted);">Bon retour sur Mi Shop</p>
+      </div>
+
+      <div class="glass-card p-4 p-md-5">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label"><i class="bi bi-person me-1"></i>Nom d'utilisateur</label>
+            {{ form.username }}
+            {% if form.username.errors %}<div style="color:var(--danger);font-size:0.8rem;">{{ form.username.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="mb-4">
+            <label class="form-label"><i class="bi bi-lock me-1"></i>Mot de passe</label>
+            {{ form.password }}
+            {% if form.non_field_errors %}
+            <div style="color:var(--danger);font-size:0.85rem;margin-top:8px;">
+              <i class="bi bi-exclamation-circle"></i> {{ form.non_field_errors.0 }}
+            </div>
+            {% endif %}
+          </div>
+          <button type="submit" class="btn-primary-3d w-100 justify-content-center py-3">
+            <i class="bi bi-box-arrow-in-right"></i> Se connecter
+          </button>
+        </form>
+
+        <div class="divider"></div>
+        <p class="text-center mb-0" style="color:var(--text-muted);font-size:0.9rem;">
+          Pas encore de compte ?
+          <a href="{% url 'register' %}" style="color:var(--accent);font-weight:600;">S'inscrire</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+@startuml
+skinparam objectBackgroundColor #EBF5FB
+skinparam objectBorderColor #2874A6
+skinparam objectArrowColor #1A5276
+skinparam backgroundColor #FEFEFE
+skinparam shadowing false
+skinparam roundcorner 6
+
+title Diagramme d'Objet — Exemple transaction Marketplace
+
+object "youssef : User" as UV #FEF9E7 {
+    id = 1
+    username = "youssef_vend"
+    role = "seller"
+    city = "Casablanca"
+    average_rating = 4.5
+}
+
+object "fatima : User" as UA #D5F5E3 {
+    id = 2
+    username = "fatima_ach"
+    role = "buyer"
+    city = "Rabat"
+}
+
+object "admin : User" as UADM #FADBD8 {
+    id = 3
+    username = "admin_sys"
+    is_staff = True
+    is_superuser = True
+}
+
+object "annonce42 : Listing" as L #FFF9C4 {
+    id = 42
+    title = "MacBook Pro M2"
+    price = 18500.00
+    category = "informatique"
+    is_sold = False
+}
+
+object "img1 : ListingImage" as IMG #FFFDE7 {
+    id = 101
+    image = "listings/macbook.jpg"
+    order = 0
+}
+
+object "comment1 : Comment" as C1 #E9F7EF {
+    id = 201
+    rating = 5
+    content = "Très bon vendeur !"
+}
+
+object "conv7 : Conversation" as CONV #F9EBEA {
+    id = 7
+    updated_at = 2026-05-06
+}
+
+object "msg1 : Message" as M1 #FDF2F8 {
+    id = 301
+    content = "Toujours disponible ?"
+    is_read = True
+}
+
+object "msg2 : Message" as M2 #FDF2F8 {
+    id = 302
+    content = "Oui, venez voir !"
+    is_read = False
+}
+
+object "avis12 : Review" as R #E8DAEF {
+    id = 12
+    rating = 5
+    comment = "Transaction parfaite !"
+}
+
+UV   --> L    : seller
+UA   --> C1   : author
+L    --> IMG  : images
+L    --> C1   : comments
+CONV --> L    : listing
+UA   --> CONV : buyer
+UV   --> CONV : seller
+CONV --> M1   : messages
+CONV --> M2   : messages
+UA   --> M1   : sender
+UV   --> M2   : sender
+UA   --> R    : reviewer
+UV   --> R    : reviewed
+
+@enduml

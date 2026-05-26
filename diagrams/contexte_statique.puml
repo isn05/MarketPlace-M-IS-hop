@@ -1,0 +1,43 @@
+@startuml
+skinparam backgroundColor #FEFEFE
+skinparam componentBackgroundColor #EBF5FB
+skinparam componentBorderColor #2874A6
+skinparam roundcorner 10
+skinparam shadowing false
+skinparam ArrowColor #2E4057
+
+title Diagramme de Contexte Statique — Marketplace
+
+actor "Acheteur"       as ACH  #D5F5E3
+actor "Vendeur"        as VEN  #FEF9E7
+actor "Administrateur" as ADM  #FADBD8
+
+rectangle "Système Marketplace Django" as SYS #EBF5FB {
+    component "accounts"  as ACC
+    component "listings"  as LST
+    component "messaging" as MSG
+    component "reviews"   as REV
+    component "dashboard" as DASH
+}
+
+database "MySQL\nmarketplace_db" as DB #FADBD8
+storage  "/media/"              as FS #FFF9C4
+
+ACH --> ACC  : Inscription / Connexion
+ACH --> LST  : Parcourir / Commenter
+ACH --> MSG  : Contacter vendeur
+ACH --> REV  : Laisser un avis
+
+VEN --> ACC  : Connexion (seller)
+VEN --> LST  : Gérer ses annonces
+VEN --> MSG  : Répondre acheteurs
+
+ADM --> DASH : Tableau de bord
+ADM --> ACC  : Gérer utilisateurs
+ADM --> LST  : Modérer annonces
+ADM --> REV  : Modérer avis
+
+SYS --> DB   : ORM Django
+SYS --> FS   : Stockage images
+
+@enduml

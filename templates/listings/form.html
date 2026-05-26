@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} une annonce — Mi Shop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      {% if is_admin_edit %}
+      <div style="display:inline-flex;align-items:center;gap:0.5rem;
+                  background:rgba(249,202,36,0.12);border:1px solid rgba(249,202,36,0.35);
+                  border-radius:8px;padding:0.5rem 1rem;margin-bottom:1rem;
+                  font-size:0.82rem;color:var(--warning);font-weight:600;">
+        <i class="bi bi-shield-lock-fill"></i>
+        Mode Administration — annonce de <strong>{{ listing.seller.username }}</strong>
+      </div>
+      {% endif %}
+
+      <h1 class="page-title-3d mb-1">{{ action }} une annonce</h1>
+      <p style="color:var(--text-muted);margin-bottom:2rem;">
+        Remplissez les informations ci-dessous.
+      </p>
+
+      <!-- ═══ PHOTOS EXISTANTES (HORS du formulaire principal) ═══ -->
+      {% if listing and listing.images.all %}
+      <div class="glass-card p-4 mb-3">
+        <label class="form-label mb-3">
+          <i class="bi bi-images me-1"></i>Photos actuelles
+          <span style="color:var(--text-muted);font-weight:400;font-size:0.8rem;">
+            ({{ listing.images.count }} photo{{ listing.images.count|pluralize }})
+          </span>
+        </label>
+        <div class="d-flex gap-3 flex-wrap">
+          {% for img in listing.images.all %}
+          <div style="position:relative;display:inline-block;">
+            <img src="{{ img.image.url }}" width="100" height="100"
+                 style="object-fit:cover;border-radius:10px;
+                        border:2px solid var(--border);display:block;">
+
+            {% if is_admin_edit %}
+            <!-- Formulaire suppression image — INDÉPENDANT du form principal -->
+            <form method="post"
+                  action="{% url 'dash_image_delete' img.pk %}"
+                  style="position:absolute;top:4px;right:4px;margin:0;"
+                  onsubmit="return confirm('Supprimer cette image ?')">
+              {% csrf_token %}
+              <button type="submit"
+                      title="Supprimer cette image"
+                      style="width:24px;height:24px;border-radius:50%;border:none;
+                             cursor:pointer;background:var(--danger);color:white;
+                             font-size:0.7rem;font-weight:700;
+                             display:flex;align-items:center;justify-content:center;
+                             box-shadow:0 2px 8px rgba(0,0,0,0.5);padding:0;
+                             line-height:1;">
+                ✕
+              </button>
+            </form>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% if is_admin_edit %}
+        <p style="color:var(--text-muted);font-size:0.8rem;margin-top:8px;margin-bottom:0;">
+          <i class="bi bi-info-circle"></i>
+          Cliquez <strong style="color:var(--danger);">✕</strong> pour supprimer une photo.
+          Vous pouvez ajouter de nouvelles photos dans le formulaire ci-dessous.
+        </p>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <!-- ═══ FORMULAIRE PRINCIPAL ═══ -->
+      <div class="glass-card p-4 p-md-5">
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          {% if back_url %}
+          <input type="hidden" name="next" value="{{ back_url }}">
+          {% endif %}
+
+          <!-- Titre -->
+          <div class="mb-4">
+            <label class="form-label">
+              <i class="bi bi-type me-1"></i>Titre de l'annonce *
+            </label>
+            <input type="text" name="title" class="form-control"
+                   value="{{ form.title.value|default:'' }}"
+                   placeholder="Ex: iPhone 14 Pro Max 256Go">
+            {% if form.title.errors %}
+            <div style="color:var(--danger);font-size:0.8rem;margin-top:4px;">
+              {{ form.title.errors.0 }}
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="row g-3 mb-4">
+            <!-- Catégorie -->
+            <div class="col-md-4">
+              <label class="form-label">
+                <i class="bi bi-tag me-1"></i>Catégorie *
+              </label>
+              <select name="category" class="form-control">
+                <option value="">-- Choisir --</option>
+                {% for val, label in form.fields.category.choices %}
+                <option value="{{ val }}"
+                  {% if form.category.value == val %}selected{% endif %}>
+                  {{ label }}
+                </option>
+                {% endfor %}
+              </select>
+              {% if form.category.errors %}
+              <div style="color:var(--danger);font-size:0.8rem;margin-top:4px;">
+                {{ form.category.errors.0 }}
+              </div>
+              {% endif %}
+            </div>
+
+            <!-- Prix -->
+            <div class="col-md-4">
+              <label class="form-label">
+                <i class="bi bi-cash-coin me-1"></i>Prix (DH) *
+              </label>
+              <input type="number" name="price" class="form-control"
+                     step="0.01" min="0"
+                     value="{{ form.price.value|default:'' }}"
+                     placeholder="0.00">
+              {% if form.price.errors %}
+              <div style="color:var(--danger);font-size:0.8rem;margin-top:4px;">
+                {{ form.price.errors.0 }}
+              </div>
+              {% endif %}
+            </div>
+
+            <!-- Ville -->
+            <div class="col-md-4">
+              <label class="form-label">
+                <i class="bi bi-geo-alt me-1"></i>Ville *
+              </label>
+              <input type="text" name="city" class="form-control"
+                     value="{{ form.city.value|default:'' }}"
+                     placeholder="Ex: Casablanca">
+              {% if form.city.errors %}
+              <div style="color:var(--danger);font-size:0.8rem;margin-top:4px;">
+                {{ form.city.errors.0 }}
+              </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="mb-4">
+            <label class="form-label">
+              <i class="bi bi-text-paragraph me-1"></i>Description *
+            </label>
+            <textarea name="description" class="form-control" rows="6"
+                      placeholder="Décrivez votre article : état, caractéristiques, raison de vente...">{{ form.description.value|default:'' }}</textarea>
+            {% if form.description.errors %}
+            <div style="color:var(--danger);font-size:0.8rem;margin-top:4px;">
+              {{ form.description.errors.0 }}
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Ajouter des photos -->
+          <div class="mb-4">
+            <label class="form-label">
+              <i class="bi bi-cloud-upload me-1"></i>
+              {% if listing %}Ajouter des photos{% else %}Photos (optionnel){% endif %}
+            </label>
+            <div style="border:2px dashed var(--border);border-radius:var(--radius);
+                        padding:2rem;text-align:center;cursor:pointer;
+                        transition:var(--transition);"
+                 onclick="document.getElementById('id_images').click()"
+                 onmouseover="this.style.borderColor='var(--accent)'"
+                 onmouseout="this.style.borderColor='var(--border)'">
+              <i class="bi bi-cloud-upload"
+                 style="font-size:2.5rem;color:var(--accent);display:block;margin-bottom:0.5rem;"></i>
+              <div style="color:var(--text-secondary);font-weight:600;">
+                Cliquez pour ajouter des photos
+              </div>
+              <div style="color:var(--text-muted);font-size:0.8rem;margin-top:4px;">
+                PNG, JPG, JPEG — plusieurs fichiers possibles
+              </div>
+            </div>
+            <input type="file" id="id_images" name="images"
+                   multiple accept="image/*"
+                   style="display:none;" onchange="previewImages(this)">
+            <div id="image-preview" class="d-flex gap-2 flex-wrap mt-3"></div>
+          </div>
+
+          <!-- Erreurs globales -->
+          {% if form.non_field_errors %}
+          <div style="color:var(--danger);background:rgba(255,101,132,0.1);
+                      border:1px solid rgba(255,101,132,0.3);border-radius:8px;
+                      padding:0.75rem 1rem;margin-bottom:1rem;">
+            {{ form.non_field_errors }}
+          </div>
+          {% endif %}
+
+          <!-- Boutons -->
+          <div class="d-flex gap-3 justify-content-end flex-wrap">
+            {% if back_url %}
+            <a href="{{ back_url }}" class="btn-outline-3d">
+              <i class="bi bi-arrow-left"></i> Retour Admin
+            </a>
+            {% else %}
+            <a href="{% if listing %}{% url 'listing_detail' listing.pk %}{% else %}{% url 'home' %}{% endif %}"
+               class="btn-outline-3d">
+              <i class="bi bi-x-circle"></i> Annuler
+            </a>
+            {% endif %}
+            <button type="submit" class="btn-primary-3d">
+              <i class="bi bi-check-circle"></i> {{ action }} l'annonce
+            </button>
+          </div>
+
+        </form>
+      </div><!-- fin glass-card -->
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function previewImages(input) {
+  const preview = document.getElementById('image-preview');
+  preview.innerHTML = '';
+  if (!input.files.length) return;
+  Array.from(input.files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:relative;display:inline-block;';
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      img.style.cssText = 'width:90px;height:90px;object-fit:cover;border-radius:10px;border:2px solid var(--accent);';
+      wrap.appendChild(img);
+      preview.appendChild(wrap);
+    };
+    reader.readAsDataURL(file);
+  });
+  const label = document.querySelector('[onclick*="id_images"]');
+  if (label) {
+    const sub = label.querySelector('div:nth-child(2)');
+    if (sub) sub.textContent = input.files.length + ' fichier(s) sélectionné(s)';
+  }
+}
+</script>
+{% endblock %}

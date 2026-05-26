@@ -1,0 +1,76 @@
+@startuml
+skinparam backgroundColor #FEFEFE
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #555555
+skinparam ActivityDiamondBackgroundColor #FFFDE7
+skinparam ActivityDiamondBorderColor #F57F17
+skinparam roundcorner 6
+
+title Activité avec Swimlanes — Processus Marketplace
+
+|#D5F5E3| Acheteur |
+|#FEF9E7| Vendeur |
+|#EBF5FB| Système |
+|#FADBD8| Admin |
+
+|Acheteur|
+start
+:Parcourir les annonces;
+:Sélectionner une annonce;
+
+|Système|
+:Afficher le détail;
+
+|Acheteur|
+if (Contacter vendeur ?) then (Oui)
+    :Se connecter;
+
+    |Système|
+    :Authentifier + vérifier disponibilité;
+
+    |Acheteur|
+    :Envoyer message;
+
+    |Système|
+    :Créer Conversation + Message;
+
+    |Vendeur|
+    :Recevoir notification;
+    :Lire et répondre;
+
+    |Système|
+    :Enregistrer réponse;
+
+    |Acheteur|
+    if (Accord ?) then (Oui)
+        :Transaction hors plateforme;
+        :Laisser avis (1-5 ★);
+
+        |Système|
+        :Enregistrer Review;
+
+        |Vendeur|
+        :Marquer annonce vendue;
+
+        |Système|
+        :is_sold = True;
+
+    else (Non)
+    endif
+else (Non)
+    |Acheteur|
+    :Commenter l'annonce;
+
+    |Système|
+    :Enregistrer Comment;
+endif
+
+|Admin|
+if (Contenu inapproprié ?) then (Oui)
+    :Supprimer annonce / avis;
+else (Non)
+endif
+:Gérer comptes utilisateurs;
+stop
+
+@enduml

@@ -1,0 +1,415 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block title %}{{ listing.title }} — Mi Shop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row g-5">
+
+    <!-- IMAGES -->
+    <div class="col-lg-6">
+      {% if listing.images.all %}
+        <img id="main-image" src="{{ listing.images.first.image.url }}" alt="{{ listing.title }}" class="listing-img-main mb-3">
+        {% if listing.images.count > 1 %}
+        <div class="d-flex gap-2 flex-wrap">
+          {% for img in listing.images.all %}
+          <img src="{{ img.image.url }}" alt="Photo {{ forloop.counter }}"
+               class="listing-img-thumb {% if forloop.first %}active{% endif %}"
+               data-src="{{ img.image.url }}">
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% else %}
+        <div class="glass-card d-flex align-items-center justify-content-center" style="height:350px;font-size:6rem;">
+          {% if listing.category == 'electronique' %}📱
+          {% elif listing.category == 'vehicules' %}🚗
+          {% elif listing.category == 'informatique' %}💻
+          {% elif listing.category == 'vetements' %}👕
+          {% else %}📦{% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- DETAILS -->
+    <div class="col-lg-6">
+      <div class="d-flex gap-2 mb-3 flex-wrap align-items-center">
+        <span class="badge-category">{{ listing.get_category_display }}</span>
+        {% if listing.is_sold %}
+        <span style="background:rgba(255,101,132,0.2);color:var(--danger);border:1px solid rgba(255,101,132,0.4);border-radius:50px;padding:3px 12px;font-size:0.75rem;font-weight:700;">
+          ✓ {% if LANGUAGE_CODE == 'en' %}Sold{% else %}Vendu{% endif %}
+        </span>
+        {% endif %}
+      </div>
+
+      <h1 style="font-size:1.8rem;font-weight:900;color:var(--text-primary);margin-bottom:0.5rem;">{{ listing.title }}</h1>
+      <div class="detail-price mb-3">{{ listing.price }} DH</div>
+
+      <div class="d-flex gap-3 mb-4" style="color:var(--text-muted);font-size:0.9rem;">
+        <span><i class="bi bi-geo-alt"></i> {{ listing.city }}</span>
+        <span><i class="bi bi-clock"></i> {{ listing.created_at|timesince }}</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <h5 style="color:var(--text-secondary);font-weight:700;margin-bottom:0.75rem;">
+        {% if LANGUAGE_CODE == 'en' %}Description{% else %}Description{% endif %}
+      </h5>
+      <p style="color:var(--text-secondary);line-height:1.8;white-space:pre-line;">{{ listing.description }}</p>
+
+      <div class="divider"></div>
+
+      <!-- VENDEUR -->
+      <div class="glass-card p-3 mb-4">
+        <h6 style="color:var(--text-muted);font-size:0.8rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:1rem;">
+          {% if LANGUAGE_CODE == 'en' %}Seller{% else %}Vendeur{% endif %}
+        </h6>
+        <div class="d-flex align-items-center gap-3">
+          {% if listing.seller.photo %}
+            <img src="{{ listing.seller.photo.url }}" width="50" height="50"
+                 style="border-radius:50%;object-fit:cover;border:2px solid var(--accent);">
+          {% else %}
+            <div style="width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:white;">
+              {{ listing.seller.username.0|upper }}
+            </div>
+          {% endif %}
+          <div>
+            <a href="{% url 'profile' listing.seller.username %}"
+               style="color:var(--text-primary);font-weight:700;text-decoration:none;font-size:1rem;">
+              {{ listing.seller.get_full_name|default:listing.seller.username }}
+            </a>
+            {% if listing.seller.average_rating %}
+            <div class="stars mt-1">
+              {% for i in "12345" %}
+                {% if forloop.counter <= listing.seller.average_rating %}
+                  <span class="star">★</span>
+                {% else %}
+                  <span class="star star-empty">★</span>
+                {% endif %}
+              {% endfor %}
+              <span style="color:var(--text-muted);font-size:0.8rem;margin-left:4px;">
+                ({{ listing.seller.total_reviews }} {% if LANGUAGE_CODE == 'en' %}reviews{% else %}avis{% endif %})
+              </span>
+            </div>
+            {% endif %}
+            {% if listing.seller.city %}
+            <div style="color:var(--text-muted);font-size:0.8rem;margin-top:2px;">
+              <i class="bi bi-geo-alt"></i> {{ listing.seller.city }}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIONS -->
+      {% if user.is_authenticated and user != listing.seller and not listing.is_sold %}
+      <a href="{% url 'start_conversation' listing.pk %}" class="btn-primary-3d w-100 justify-content-center mb-3">
+        <i class="bi bi-chat-dots"></i>
+        {% if LANGUAGE_CODE == 'en' %}Contact the seller{% else %}Contacter le vendeur{% endif %}
+      </a>
+      {% elif not user.is_authenticated %}
+      <a href="{% url 'login' %}?next={{ request.path }}" class="btn-primary-3d w-100 justify-content-center mb-3">
+        <i class="bi bi-box-arrow-in-right"></i>
+        {% if LANGUAGE_CODE == 'en' %}Log in to contact{% else %}Connectez-vous pour contacter{% endif %}
+      </a>
+      {% endif %}
+
+      {% if user == listing.seller %}
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'edit_listing' listing.pk %}" class="btn-outline-3d">
+          <i class="bi bi-pencil"></i> {% if LANGUAGE_CODE == 'en' %}Edit{% else %}Modifier{% endif %}
+        </a>
+        {% if not listing.is_sold %}
+        <form method="post" action="{% url 'mark_sold' listing.pk %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn-success-3d">
+            <i class="bi bi-check-circle"></i>
+            {% if LANGUAGE_CODE == 'en' %}Mark as sold{% else %}Marquer vendu{% endif %}
+          </button>
+        </form>
+        {% endif %}
+        <a href="{% url 'delete_listing' listing.pk %}" class="btn-danger-3d">
+          <i class="bi bi-trash"></i> {% if LANGUAGE_CODE == 'en' %}Delete{% else %}Supprimer{% endif %}
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ══ SECTION COMMENTAIRES ══ -->
+  <div class="mt-5" id="comments">
+
+    <div class="d-flex align-items-center gap-4 mb-4 flex-wrap">
+      <h2 class="section-title mb-0">
+        <i class="bi bi-chat-square-text me-2"></i>{% if LANGUAGE_CODE == 'en' %}Reviews{% else %}Avis{% endif %}
+        <span style="font-size:1rem;font-weight:600;color:var(--text-muted);margin-left:8px;">({{ comments.count }})</span>
+      </h2>
+
+      {% if listing.avg_rating %}
+      <div class="glass-card px-4 py-2 d-flex align-items-center gap-3" style="border-color:rgba(245,158,11,0.25);">
+        <span style="font-size:2.2rem;font-weight:900;color:#f59e0b;line-height:1;letter-spacing:-1px;">{{ listing.avg_rating }}</span>
+        <div>
+          <div class="avg-stars-display mb-1">
+            {% for i in "12345" %}
+              {% if forloop.counter <= listing.avg_rating %}
+                <i class="bi bi-star-fill star-filled"></i>
+              {% else %}
+                <i class="bi bi-star star-empty"></i>
+              {% endif %}
+            {% endfor %}
+          </div>
+          <div style="font-size:0.72rem;color:var(--text-muted);white-space:nowrap;">
+            {% if LANGUAGE_CODE == 'en' %}Average rating · {{ comments.count }} reviews{% else %}Note moyenne · {{ comments.count }} avis{% endif %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Formulaire avis -->
+    {% if user.is_authenticated %}
+    <div class="glass-card p-4 mb-4">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        {% if user.photo %}
+          <img src="{{ user.photo.url }}" width="42" height="42"
+               style="border-radius:50%;object-fit:cover;border:2px solid var(--accent);flex-shrink:0;">
+        {% else %}
+          <div style="width:42px;height:42px;flex-shrink:0;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:white;font-weight:700;">
+            {{ user.username.0|upper }}
+          </div>
+        {% endif %}
+        <div>
+          <div style="font-weight:700;color:var(--text-primary);">{{ user.username }}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">
+            {% if LANGUAGE_CODE == 'en' %}Leave a public review{% else %}Laisser un avis public{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <form method="post" action="{% url 'listing_detail' listing.pk %}#comments" id="comment-form">
+        {% csrf_token %}
+
+        <div class="mb-4">
+          <div style="font-size:0.82rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.6rem;">
+            {% if LANGUAGE_CODE == 'en' %}Your rating{% else %}Votre note{% endif %} <span style="color:var(--danger);">*</span>
+          </div>
+          <div class="star-picker" id="star-picker">
+            <span class="star-pick" data-value="1"><i class="bi bi-star-fill"></i></span>
+            <span class="star-pick" data-value="2"><i class="bi bi-star-fill"></i></span>
+            <span class="star-pick" data-value="3"><i class="bi bi-star-fill"></i></span>
+            <span class="star-pick" data-value="4"><i class="bi bi-star-fill"></i></span>
+            <span class="star-pick" data-value="5"><i class="bi bi-star-fill"></i></span>
+          </div>
+          <input type="hidden" name="rating" id="rating-input" value="5">
+          <div id="rating-label" class="rating-label-text">5 {% if LANGUAGE_CODE == 'en' %}stars — 🤩 Excellent{% else %}étoiles — 🤩 Excellent{% endif %}</div>
+        </div>
+
+        <div class="mb-3">
+          <div style="font-size:0.82rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.6rem;">
+            {% if LANGUAGE_CODE == 'en' %}Your comment{% else %}Votre commentaire{% endif %}
+          </div>
+          {{ comment_form.content }}
+        </div>
+
+        <button type="submit" class="btn-primary-3d">
+          <i class="bi bi-send-fill"></i>
+          {% if LANGUAGE_CODE == 'en' %}Post review{% else %}Publier l'avis{% endif %}
+        </button>
+      </form>
+    </div>
+
+    {% else %}
+    <div class="glass-card p-4 mb-4 text-center">
+      <i class="bi bi-lock" style="font-size:2rem;color:var(--text-muted);display:block;margin-bottom:0.75rem;"></i>
+      <p style="color:var(--text-muted);margin-bottom:1rem;">
+        {% if LANGUAGE_CODE == 'en' %}Log in to leave a review.{% else %}Connectez-vous pour laisser un avis.{% endif %}
+      </p>
+      <a href="{% url 'login' %}?next={{ request.path }}#comments" class="btn-primary-3d">
+        <i class="bi bi-box-arrow-in-right"></i>
+        {% if LANGUAGE_CODE == 'en' %}Log in{% else %}Se connecter{% endif %}
+      </a>
+    </div>
+    {% endif %}
+
+    <!-- Liste des avis -->
+    {% if comments %}
+    <div class="d-flex flex-column gap-3">
+      {% for comment in comments %}
+      <div class="glass-card p-4">
+        <div class="d-flex justify-content-between align-items-start gap-3">
+          <div class="d-flex gap-3 align-items-start flex-grow-1">
+            {% if comment.author.photo %}
+              <img src="{{ comment.author.photo.url }}" width="44" height="44"
+                   style="border-radius:50%;object-fit:cover;border:2px solid var(--border);flex-shrink:0;">
+            {% else %}
+              <div style="width:44px;height:44px;flex-shrink:0;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:white;font-weight:700;">
+                {{ comment.author.username.0|upper }}
+              </div>
+            {% endif %}
+            <div style="flex:1;min-width:0;">
+              <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+                <a href="{% url 'profile' comment.author.username %}"
+                   style="font-weight:700;color:var(--text-primary);text-decoration:none;font-size:0.92rem;">
+                  {{ comment.author.get_full_name|default:comment.author.username }}
+                </a>
+                {% if comment.author == listing.seller %}
+                <span style="background:rgba(var(--accent-rgb),0.15);color:var(--accent);border:1px solid rgba(var(--accent-rgb),0.3);border-radius:50px;padding:1px 10px;font-size:0.68rem;font-weight:700;">
+                  {% if LANGUAGE_CODE == 'en' %}Seller{% else %}Vendeur{% endif %}
+                </span>
+                {% endif %}
+                <span style="color:var(--text-muted);font-size:0.73rem;margin-left:auto;">
+                  <i class="bi bi-clock me-1"></i>{{ comment.created_at|timesince }}
+                </span>
+              </div>
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <div class="stars-display">
+                  {% for i in "12345" %}
+                    {% if forloop.counter <= comment.rating %}
+                      <i class="bi bi-star-fill star-filled"></i>
+                    {% else %}
+                      <i class="bi bi-star star-empty"></i>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+                <span style="font-size:0.78rem;color:var(--text-muted);font-weight:600;">{{ comment.rating }}/5</span>
+              </div>
+              <p style="color:var(--text-secondary);margin:0;line-height:1.7;font-size:0.9rem;white-space:pre-line;">{{ comment.content }}</p>
+            </div>
+          </div>
+          {% if user == comment.author or user.is_staff %}
+          <form method="post" action="{% url 'delete_comment' comment.pk %}"
+                onsubmit="return confirm('{% if LANGUAGE_CODE == 'en' %}Delete this review?{% else %}Supprimer cet avis ?{% endif %}');"
+                style="flex-shrink:0;">
+            {% csrf_token %}
+            <button type="submit" title="{% if LANGUAGE_CODE == 'en' %}Delete{% else %}Supprimer{% endif %}"
+                    style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:1rem;padding:6px 8px;border-radius:8px;transition:var(--transition);"
+                    onmouseover="this.style.background='rgba(var(--accent2-rgb),0.12)';this.style.color='var(--danger)'"
+                    onmouseout="this.style.background='none';this.style.color='var(--text-muted)'">
+              <i class="bi bi-trash3"></i>
+            </button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="glass-card p-5 text-center">
+      <div class="avg-stars-display justify-content-center mb-3" style="font-size:2rem;gap:6px;opacity:0.3;">
+        <i class="bi bi-star-fill star-filled"></i>
+        <i class="bi bi-star-fill star-filled"></i>
+        <i class="bi bi-star-fill star-filled"></i>
+        <i class="bi bi-star-fill star-filled"></i>
+        <i class="bi bi-star-fill star-filled"></i>
+      </div>
+      <p style="color:var(--text-muted);margin:0;font-size:0.95rem;">
+        {% if LANGUAGE_CODE == 'en' %}No reviews yet — be the first to rate!{% else %}Aucun avis pour l'instant — soyez le premier à noter !{% endif %}
+      </p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ANNONCES SIMILAIRES -->
+  {% if related %}
+  <div class="mt-5">
+    <h2 class="section-title">{% if LANGUAGE_CODE == 'en' %}Similar listings{% else %}Annonces similaires{% endif %}</h2>
+    <div class="row g-4">
+      {% for item in related %}
+      <div class="col-xl-3 col-lg-4 col-md-6">
+        <div class="listing-card-wrapper">
+          <a href="{% url 'listing_detail' item.pk %}" style="text-decoration:none;">
+            <div class="listing-card">
+              <div class="listing-card-img">
+                {% if item.get_main_image %}
+                  <img src="{{ item.get_main_image }}" alt="{{ item.title }}" loading="lazy">
+                {% else %}
+                  <div class="placeholder-img">📦</div>
+                {% endif %}
+              </div>
+              <div class="listing-card-body">
+                <div class="listing-title">{{ item.title }}</div>
+                <div class="listing-city"><i class="bi bi-geo-alt"></i> {{ item.city }}</div>
+                <div class="listing-price">{{ item.price }} DH</div>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var LANG = '{{ LANGUAGE_CODE }}';
+(function () {
+  var stars = document.querySelectorAll('.star-pick');
+  var input = document.getElementById('rating-input');
+  var label = document.getElementById('rating-label');
+  if (!stars.length) return;
+
+  var LABELS_FR = ['', '😕 Mauvais', '😐 Passable', '🙂 Bien', '😊 Très bien', '🤩 Excellent'];
+  var LABELS_EN = ['', '😕 Bad', '😐 Average', '🙂 Good', '😊 Very good', '🤩 Excellent'];
+  var LABELS = LANG === 'en' ? LABELS_EN : LABELS_FR;
+  var starWord = LANG === 'en' ? 'star' : 'étoile';
+
+  function paint(value) {
+    stars.forEach(function(s) {
+      var v = parseInt(s.dataset.value);
+      var icon = s.querySelector('i');
+      if (v <= value) { icon.className = 'bi bi-star-fill star-filled'; s.classList.add('selected'); }
+      else { icon.className = 'bi bi-star star-empty'; s.classList.remove('selected'); }
+      s.classList.remove('hovered');
+    });
+    if (label) {
+      label.textContent = value + ' ' + starWord + (value > 1 ? 's' : '') + ' — ' + LABELS[value];
+      label.style.color = value >= 4 ? '#f59e0b' : 'var(--text-muted)';
+    }
+  }
+
+  function hover(value) {
+    stars.forEach(function(s) {
+      var v = parseInt(s.dataset.value);
+      var icon = s.querySelector('i');
+      if (v <= value) { icon.className = 'bi bi-star-fill star-filled'; s.classList.add('hovered'); }
+      else { icon.className = 'bi bi-star star-empty'; s.classList.remove('hovered'); }
+    });
+    if (label) label.textContent = value + ' ' + starWord + (value > 1 ? 's' : '') + ' — ' + LABELS[value];
+  }
+
+  paint(5);
+
+  stars.forEach(function(star) {
+    star.addEventListener('mouseenter', function() { hover(parseInt(star.dataset.value)); });
+    star.addEventListener('mouseleave', function() { paint(parseInt(input.value)); });
+    star.addEventListener('click', function() {
+      var v = parseInt(star.dataset.value);
+      input.value = v; paint(v);
+      star.classList.add('bounce');
+      setTimeout(function() { star.classList.remove('bounce'); }, 400);
+    });
+  });
+
+  var form = document.getElementById('comment-form');
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      if (!input.value || input.value < 1 || input.value > 5) {
+        e.preventDefault();
+        alert(LANG === 'en' ? 'Please choose a rating before posting.' : 'Veuillez choisir une note avant de publier.');
+      }
+    });
+  }
+})();
+
+document.querySelectorAll('.listing-img-thumb').forEach(function(thumb) {
+  thumb.addEventListener('click', function() {
+    document.getElementById('main-image').src = this.dataset.src;
+    document.querySelectorAll('.listing-img-thumb').forEach(function(t) { t.classList.remove('active'); });
+    this.classList.add('active');
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,87 @@
+# English translations for Mi Shop
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en\n"
+
+msgid "Accueil"
+msgstr "Home"
+
+msgid "Annonces"
+msgstr "Listings"
+
+msgid "Publier"
+msgstr "Post"
+
+msgid "Connexion"
+msgstr "Login"
+
+msgid "S'inscrire"
+msgstr "Sign up"
+
+msgid "Déconnexion"
+msgstr "Logout"
+
+msgid "Mon profil"
+msgstr "My profile"
+
+msgid "Mes annonces"
+msgstr "My listings"
+
+msgid "Paramètres"
+msgstr "Settings"
+
+msgid "Messagerie"
+msgstr "Messaging"
+
+msgid "Tableau de bord Admin"
+msgstr "Admin Dashboard"
+
+msgid "Achetez & vendez"
+msgstr "Buy & sell"
+
+msgid "en toute confiance"
+msgstr "with confidence"
+
+msgid "Achetez & vendez en toute confiance"
+msgstr "Buy & sell with confidence"
+
+msgid "Explorer les annonces"
+msgstr "Browse listings"
+
+msgid "Créer un compte"
+msgstr "Create an account"
+
+msgid "Parcourir par catégorie"
+msgstr "Browse by category"
+
+msgid "Dernières annonces"
+msgstr "Latest listings"
+
+msgid "Voir toutes les annonces"
+msgstr "View all listings"
+
+msgid "Nouvelle annonce"
+msgstr "New listing"
+
+msgid "Rechercher..."
+msgstr "Search..."
+
+msgid "Filtrer"
+msgstr "Filter"
+
+msgid "Vendeur"
+msgstr "Seller"
+
+msgid "Acheteur"
+msgstr "Buyer"
+
+msgid "Admin"
+msgstr "Admin"
+
+msgid "Connecté en tant que"
+msgstr "Logged in as"
+
+msgid "Haut de page"
+msgstr "Back to top"

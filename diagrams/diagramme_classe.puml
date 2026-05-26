@@ -1,0 +1,98 @@
+@startuml
+skinparam classBackgroundColor #EBF5FB
+skinparam classBorderColor #2874A6
+skinparam classArrowColor #1A5276
+skinparam classHeaderBackgroundColor #2874A6
+skinparam classHeaderFontColor #FFFFFF
+skinparam roundcorner 6
+skinparam backgroundColor #FEFEFE
+skinparam shadowing false
+
+title Diagramme de Classe — Marketplace Django
+
+package "accounts" #EBF5FB {
+    class User {
+        + id : Integer
+        + username : CharField
+        + email : EmailField
+        + role : CharField {buyer|seller}
+        + photo : ImageField
+        + city : CharField
+        + phone : CharField
+        + is_active : Boolean
+        + is_staff : Boolean
+        --
+        + is_seller() : Boolean
+        + average_rating() : Float
+        + total_reviews() : Integer
+    }
+}
+
+package "listings" #FEF9E7 {
+    class Listing {
+        + id : Integer
+        + title : CharField
+        + description : TextField
+        + price : DecimalField
+        + category : CharField
+        + city : CharField
+        + is_sold : Boolean
+        + created_at : DateTime
+        --
+        + get_main_image() : String
+    }
+    class ListingImage {
+        + id : Integer
+        + image : ImageField
+        + order : Integer
+    }
+    class Comment {
+        + id : Integer
+        + content : TextField
+        + rating : Integer [1..5]
+        + created_at : DateTime
+    }
+}
+
+package "messaging" #E9F7EF {
+    class Conversation {
+        + id : Integer
+        + created_at : DateTime
+        + updated_at : DateTime
+        --
+        + unread_count(user) : Integer
+        + last_message() : Message
+    }
+    class Message {
+        + id : Integer
+        + content : TextField
+        + is_read : Boolean
+        + created_at : DateTime
+    }
+}
+
+package "reviews" #FDF2F8 {
+    class Review {
+        + id : Integer
+        + rating : Integer [1..5]
+        + comment : TextField
+        + created_at : DateTime
+    }
+}
+
+User "1" --o{ "0..*" Listing       : seller
+User "1" --o{ "0..*" Comment       : author
+User "1" --o{ "0..*" Review        : reviewer
+User "1" --o{ "0..*" Review        : reviewed
+User "1" --o{ "0..*" Conversation  : buyer
+User "1" --o{ "0..*" Conversation  : seller
+User "1" --o{ "0..*" Message       : sender
+
+Listing "1" --o{ "1..*" ListingImage : images
+Listing "1" --o{ "0..*" Comment      : comments
+Listing "1" --o{ "0..*" Conversation : conversations
+Listing "1" --o{ "0..*" Review       : reviews
+
+Conversation "1" --o{ "1..*" Message : messages
+
+@enduml

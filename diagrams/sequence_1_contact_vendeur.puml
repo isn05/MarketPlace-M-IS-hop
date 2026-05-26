@@ -1,0 +1,33 @@
+@startuml
+skinparam sequenceMessageAlign center
+skinparam backgroundColor #FEFEFE
+skinparam roundcorner 6
+
+title Séquence 1 — Acheteur contacte un Vendeur
+
+actor Acheteur as A
+participant "Views" as V
+actor Vendeur as VD
+
+A -> V : GET /listings/<id>/
+V --> A : Page détail annonce
+
+A -> V : GET /messaging/start/<id>/
+alt Nouvelle conversation
+    V -> V : INSERT Conversation
+end
+V --> A : Redirect conversation
+
+A -> V : POST message
+V --> A : Message envoyé
+
+VD -> V : GET /messaging/
+V --> VD : Inbox + badge non-lus
+
+VD -> V : GET /messaging/<id>/
+V --> VD : Fil de messages
+
+VD -> V : POST réponse
+V --> VD : Réponse envoyée
+
+@enduml
